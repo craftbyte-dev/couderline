@@ -1,0 +1,19 @@
+include(FetchContent)
+
+FetchContent_Declare(Catch2
+  URL https://github.com/catchorg/Catch2/archive/refs/tags/v3.8.0.tar.gz
+  URL_HASH SHA256=1ab2de20460d4641553addfdfe6acd4109d871d5531f8f519a52ea4926303087
+  SYSTEM)
+FetchContent_MakeAvailable(Catch2)
+
+list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
+include(Catch)
+
+add_executable(couderline_tests
+  units_test.cpp)
+target_link_libraries(couderline_tests PRIVATE couderline::core Catch2::Catch2WithMain)
+couderline_warnings(couderline_tests)
+couderline_coverage(couderline_tests)
+couderline_sanitize(couderline_tests)
+
+catch_discover_tests(couderline_tests)
