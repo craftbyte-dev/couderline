@@ -19,6 +19,7 @@ include(cmake/Sanitizers.cmake)
 include(GNUInstallDirs)
 
 add_library(couderline_core
+  src/mirror.cpp
   src/units.cpp)
 add_library(couderline::core ALIAS couderline_core)
 configure_file(cmake/templates/version.hpp.in
