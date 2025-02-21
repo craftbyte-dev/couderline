@@ -10,6 +10,7 @@ list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 include(Catch)
 
 add_executable(couderline_tests
+  grinding_test.cpp
   mirror_test.cpp
   spherometer_test.cpp
   units_test.cpp)
