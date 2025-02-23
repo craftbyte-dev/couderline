@@ -19,6 +19,7 @@ include(cmake/Sanitizers.cmake)
 include(GNUInstallDirs)
 
 add_library(couderline_core
+  src/foucault.cpp
   src/grinding.cpp
   src/mirror.cpp
   src/spherometer.cpp
