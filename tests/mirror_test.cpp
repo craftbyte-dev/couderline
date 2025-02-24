@@ -43,7 +43,7 @@ TEST_CASE("the sag of a conic") {
 
 TEST_CASE("what figuring takes off") {
     cl::Mirror m = six();
-    // r^4 / 8R^3 at the edge: 76.2^4 / (8 * 2438.4^3), about 2.32 um
+    // r^4 / 8R^3 at the edge: 76.2^4 / (8 * 2438.4^3), about 0.29 um
     double edge = m.departure(m.radius());
     CHECK_THAT(edge, WithinRel(std::pow(76.2, 4) / (8 * std::pow(2438.4, 3)), 1e-3));
     CHECK(edge > 0);

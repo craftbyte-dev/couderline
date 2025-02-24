@@ -31,10 +31,10 @@ double reading(const Mirror& m, double h, Source source) {
     if (!(h >= 0) || h > m.radius() * 1.0000001) {
         throw DesignError("a zone is on the mirror");
     }
-    // the normal at height h on a conic crosses the axis -K h^2 / R beyond the centre's centre of
-    // curvature, to the order that matters on any mirror slower than f/3
-    double moving = -m.conic * h * h / m.curvature();
-    return source == Source::moving ? moving : moving / 2;
+    // the normal at height h on a conic crosses the axis -K h^2 / 2R beyond the centre's centre
+    // of curvature, to the order that matters on any mirror slower than f/3
+    double moving = -m.conic * h * h / (2 * m.curvature());
+    return source == Source::moving ? moving : 2 * moving;
 }
 
 std::vector<double> readings(const Mirror& m, const std::vector<Zone>& zones, Source source) {

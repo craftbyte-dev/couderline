@@ -21,12 +21,14 @@ struct Zone {
 std::vector<Zone> screen(const Mirror& m, int count, double hole = 0);
 
 /// How the light is set up: a source that moves with the knife, as on most testers, or a fixed
-/// one, which halves every reading.
+/// one, which doubles every reading.
 enum class Source { moving, fixed };
 
 /// How far behind the centre's centre of curvature the knife must stand to null a zone at
-/// height `h` on a mirror figured to its conic, millimetres. A paraboloid with a moving source
-/// reads h^2 / R; a sphere reads nothing at every zone.
+/// height `h` on a mirror figured to its conic, millimetres. A source moving with the knife nulls
+/// a zone at the zone's own centre of curvature, where its normals cross the axis, h^2 / 2R out
+/// on a paraboloid. A fixed source at the centre's centre of curvature is imaged as far again
+/// beyond that, so it reads h^2 / R. A sphere reads nothing at every zone.
 double reading(const Mirror& m, double h, Source source = Source::moving);
 
 /// The reading every zone of a screen should give, measured from the first zone's, as a tester

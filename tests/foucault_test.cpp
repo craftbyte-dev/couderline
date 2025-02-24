@@ -41,9 +41,14 @@ TEST_CASE("a screen with a centre hole") {
 
 TEST_CASE("the readings of a paraboloid") {
     cl::Mirror m = six();
-    // h^2 / R at the edge of a six inch f/8: 76.2^2 / 2438.4 = 2.38 mm
-    CHECK_THAT(fc::reading(m, 76.2), WithinAbs(2.38125, 1e-9));
-    CHECK_THAT(fc::reading(m, 76.2, fc::Source::fixed), WithinAbs(1.190625, 1e-9));
+    // h^2 / 2R at the edge of a six inch f/8 with the source moving: 76.2^2 / 4876.8 = 1.19 mm,
+    // twice that with it fixed
+    CHECK_THAT(fc::reading(m, 76.2), WithinAbs(1.190625, 1e-9));
+    CHECK_THAT(fc::reading(m, 76.2, fc::Source::fixed), WithinAbs(2.38125, 1e-9));
+    // with the source moving, a zone nulls where its normals cross the axis
+    double h = 50;
+    double slope = h / m.curvature();
+    CHECK_THAT(fc::reading(m, h), WithinRel(m.sag(h) + h / slope - m.curvature(), 1e-12));
     cl::Mirror sphere = m;
     sphere.conic = 0;
     CHECK_THAT(fc::reading(sphere, 76.2), WithinAbs(0, 1e-15));
@@ -64,7 +69,7 @@ TEST_CASE("readings from the first zone") {
     }
     double c3 = z[3].centre();
     double c0 = z[0].centre();
-    CHECK_THAT(r[3], WithinRel((c3 * c3 - c0 * c0) / m.curvature(), 1e-12));
+    CHECK_THAT(r[3], WithinRel((c3 * c3 - c0 * c0) / (2 * m.curvature()), 1e-12));
     CHECK(fc::readings(m, {}).empty());
 }
 

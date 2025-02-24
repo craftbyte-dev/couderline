@@ -22,6 +22,7 @@ add_library(couderline_core
   src/foucault.cpp
   src/grinding.cpp
   src/mirror.cpp
+  src/reduction.cpp
   src/spherometer.cpp
   src/units.cpp)
 add_library(couderline::core ALIAS couderline_core)
