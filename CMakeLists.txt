@@ -24,6 +24,7 @@ add_library(couderline_core
   src/mirror.cpp
   src/reduction.cpp
   src/spherometer.cpp
+  src/tolerance.cpp
   src/units.cpp)
 add_library(couderline::core ALIAS couderline_core)
 configure_file(cmake/templates/version.hpp.in
