@@ -14,6 +14,7 @@ add_executable(couderline_tests
   grinding_test.cpp
   mirror_test.cpp
   reduction_test.cpp
+  ronchi_test.cpp
   spherometer_test.cpp
   tolerance_test.cpp
   units_test.cpp)

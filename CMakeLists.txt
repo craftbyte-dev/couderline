@@ -23,6 +23,7 @@ add_library(couderline_core
   src/grinding.cpp
   src/mirror.cpp
   src/reduction.cpp
+  src/ronchi.cpp
   src/spherometer.cpp
   src/tolerance.cpp
   src/units.cpp)
