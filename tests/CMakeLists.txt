@@ -18,6 +18,7 @@ add_executable(couderline_tests
   ronchi_test.cpp
   spherometer_test.cpp
   tolerance_test.cpp
+  tube_test.cpp
   units_test.cpp)
 target_link_libraries(couderline_tests PRIVATE couderline::core Catch2::Catch2WithMain)
 couderline_warnings(couderline_tests)
