@@ -20,6 +20,7 @@ include(GNUInstallDirs)
 
 add_library(couderline_core
   src/diagonal.cpp
+  src/eyepiece.cpp
   src/foucault.cpp
   src/grinding.cpp
   src/mirror.cpp
