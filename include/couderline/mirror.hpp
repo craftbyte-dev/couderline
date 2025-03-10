@@ -19,6 +19,8 @@ struct Glass {
     double modulus;
     /// Poisson's ratio.
     double poisson;
+    /// Specific heat, joules a gram a kelvin.
+    double heat;
 };
 
 /// The glasses known, by name: plate, pyrex, bk7, quartz, zerodur, ...

@@ -21,6 +21,7 @@ add_executable(couderline_tests
   reduction_test.cpp
   ronchi_test.cpp
   spherometer_test.cpp
+  thermal_test.cpp
   tolerance_test.cpp
   tube_test.cpp
   units_test.cpp)
