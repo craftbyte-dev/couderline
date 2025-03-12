@@ -20,6 +20,7 @@ include(GNUInstallDirs)
 
 add_library(couderline_core
   src/cell.cpp
+  src/coating.cpp
   src/diagonal.cpp
   src/eyepiece.cpp
   src/field.cpp
