@@ -31,6 +31,7 @@ add_library(couderline_core
   src/reduction.cpp
   src/ronchi.cpp
   src/spherometer.cpp
+  src/text.cpp
   src/thermal.cpp
   src/tolerance.cpp
   src/tube.cpp
