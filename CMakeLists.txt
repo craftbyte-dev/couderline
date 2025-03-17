@@ -26,6 +26,7 @@ add_library(couderline_core
   src/field.cpp
   src/foucault.cpp
   src/grinding.cpp
+  src/ini.cpp
   src/mirror.cpp
   src/performance.cpp
   src/reduction.cpp

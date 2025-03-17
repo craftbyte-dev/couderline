@@ -17,6 +17,7 @@ add_executable(couderline_tests
   field_test.cpp
   foucault_test.cpp
   grinding_test.cpp
+  ini_test.cpp
   mirror_test.cpp
   performance_test.cpp
   reduction_test.cpp
