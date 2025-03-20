@@ -29,6 +29,7 @@ add_library(couderline_core
   src/ini.cpp
   src/mirror.cpp
   src/performance.cpp
+  src/project.cpp
   src/reduction.cpp
   src/ronchi.cpp
   src/spherometer.cpp

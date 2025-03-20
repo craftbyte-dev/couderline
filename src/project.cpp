@@ -1,0 +1,201 @@
+#include "couderline/project.hpp"
+
+#include <fstream>
+#include <sstream>
+
+#include "couderline/error.hpp"
+#include "couderline/ini.hpp"
+#include "couderline/text.hpp"
+#include "couderline/units.hpp"
+
+namespace cl {
+namespace {
+
+using units::Kind;
+
+double quantity(const ini::Section& s, const std::string& key, Kind kind) {
+    try {
+        return units::parse(s.get(key), kind);
+    } catch (const InputError& e) {
+        throw InputError(key + ": " + e.detail(), s.line(key));
+    }
+}
+
+double plain(const ini::Section& s, const std::string& key) {
+    auto v = text::number(s.get(key));
+    if (!v) {
+        throw InputError(key + ": \"" + s.get(key) + "\" is not a number", s.line(key));
+    }
+    return *v;
+}
+
+void read_mirror(const ini::Section& s, Project& p) {
+    s.only({"name", "diameter", "focal", "focal ratio", "conic", "thickness", "glass"});
+    if (!s.has("diameter")) {
+        throw InputError("[mirror] needs a diameter", s.line());
+    }
+    p.mirror.diameter = quantity(s, "diameter", Kind::length);
+    if (s.has("focal") == s.has("focal ratio")) {
+        throw InputError("[mirror] gives the focal length or the focal ratio, one of them",
+                         s.line());
+    }
+    p.mirror.focal = s.has("focal") ? quantity(s, "focal", Kind::length)
+                                    : plain(s, "focal ratio") * p.mirror.diameter;
+    if (s.has("conic")) {
+        p.mirror.conic = plain(s, "conic");
+    }
+    if (s.has("thickness")) {
+        p.mirror.thickness = quantity(s, "thickness", Kind::length);
+    }
+    if (s.has("glass")) {
+        p.mirror.glass = text::lower(s.get("glass"));
+    }
+    p.name = s.get("name");
+    try {
+        p.mirror.check();
+    } catch (const InputError& e) {
+        throw InputError(e.detail(), s.line("glass"));
+    } catch (const DesignError& e) {
+        throw InputError(e.what(), s.line());
+    }
+}
+
+void read_screen(const ini::Section& s, Project& p) {
+    s.only({"zones", "hole", "edges"});
+    try {
+        if (s.has("edges")) {
+            if (s.has("zones") || s.has("hole")) {
+                throw InputError("give the edges, or the zones and a hole, not both",
+                                 s.line("edges"));
+            }
+            std::vector<double> edges;
+            for (const std::string& e : text::split(s.get("edges"), ',')) {
+                edges.push_back(units::parse(e, Kind::length));
+            }
+            if (edges.size() < 3) {
+                throw InputError("edges: three edges at least, for two zones", s.line("edges"));
+            }
+            p.zones.clear();
+            for (std::size_t i = 1; i < edges.size(); ++i) {
+                if (!(edges[i] > edges[i - 1]) || edges.front() < 0 ||
+                    edges.back() > p.mirror.radius() + 1e-9) {
+                    throw InputError(
+                        "edges: the zones' edges run outwards from the centre to "
+                        "the mirror's edge",
+                        s.line("edges"));
+                }
+                p.zones.push_back({edges[i - 1], edges[i]});
+            }
+            return;
+        }
+        double zones = s.has("zones") ? plain(s, "zones") : 6;
+        if (zones != static_cast<int>(zones)) {
+            throw InputError("zones: a whole number", s.line("zones"));
+        }
+        double hole = s.has("hole") ? quantity(s, "hole", Kind::length) : 0;
+        p.zones = foucault::screen(p.mirror, static_cast<int>(zones), hole);
+    } catch (const DesignError& e) {
+        throw InputError(e.what(), s.line());
+    }
+}
+
+void read_tester(const ini::Section& s, Project& p) {
+    s.only({"source", "wavelength"});
+    if (s.has("source")) {
+        std::string v = text::lower(s.get("source"));
+        if (v == "moving") {
+            p.source = foucault::Source::moving;
+        } else if (v == "fixed") {
+            p.source = foucault::Source::fixed;
+        } else {
+            throw InputError("source: \"" + s.get("source") + "\" is not moving or fixed",
+                             s.line("source"));
+        }
+    }
+    if (s.has("wavelength")) {
+        p.wavelength = quantity(s, "wavelength", Kind::wavelength);
+        if (!(p.wavelength > 300 && p.wavelength < 1200)) {
+            throw InputError("wavelength: one the eye or a camera sees", s.line("wavelength"));
+        }
+    }
+}
+
+void read_tube(const ini::Section& s, Project& p) {
+    s.only({"focuser", "in travel", "wall", "cell", "field", "diagonal"});
+    auto length = [&](const std::string& key, double& into) {
+        if (s.has(key)) {
+            into = quantity(s, key, Kind::length);
+            if (into < 0) {
+                throw InputError(key + ": a size of nothing or more", s.line(key));
+            }
+        }
+    };
+    length("focuser", p.tube.focuser);
+    length("in travel", p.tube.in_travel);
+    length("wall", p.tube.wall);
+    length("cell", p.tube.cell);
+    length("field", p.tube.field);
+    if (s.has("diagonal")) {
+        double d = 0;
+        length("diagonal", d);
+        p.diagonal = d;
+    }
+}
+
+}  // namespace
+
+Project parse_project(std::string_view text) {
+    auto sections = ini::parse(text);
+    Project p;
+    const ini::Section* mirror = nullptr;
+    for (const ini::Section& s : sections) {
+        if (s.name() == "mirror") {
+            if (mirror) {
+                throw InputError("a second [mirror]", s.line());
+            }
+            mirror = &s;
+        }
+    }
+    if (!mirror) {
+        throw InputError("no [mirror] section", 1);
+    }
+    read_mirror(*mirror, p);
+    p.zones = foucault::screen(p.mirror, 6);
+    for (const ini::Section& s : sections) {
+        if (s.name() == "mirror") {
+            continue;
+        } else if (s.name() == "screen") {
+            read_screen(s, p);
+        } else if (s.name() == "tester") {
+            read_tester(s, p);
+        } else if (s.name() == "tube") {
+            read_tube(s, p);
+        } else {
+            throw InputError("[" + s.name() +
+                                 "] is not a part of a mirror file, which has "
+                                 "[mirror], [screen], [tester] and [tube]",
+                             s.line());
+        }
+    }
+    return p;
+}
+
+std::string read_file(const std::string& path) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) {
+        throw InputError("cannot read the file", 0, path);
+    }
+    std::ostringstream text;
+    text << in.rdbuf();
+    return text.str();
+}
+
+Project read_project(const std::string& path) {
+    try {
+        return parse_project(read_file(path));
+    } catch (const InputError& e) {
+        throw e.from(path);
+    }
+}
+
+}  // namespace cl
