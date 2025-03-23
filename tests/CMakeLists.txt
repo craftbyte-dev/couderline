@@ -21,6 +21,7 @@ add_executable(couderline_tests
   mirror_test.cpp
   performance_test.cpp
   project_test.cpp
+  readings_test.cpp
   reduction_test.cpp
   ronchi_test.cpp
   spherometer_test.cpp
