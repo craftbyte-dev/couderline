@@ -51,6 +51,23 @@ couderline_warnings(couderline_core)
 couderline_coverage(couderline_core)
 couderline_sanitize(couderline_core)
 
+add_library(couderline_cli
+  src/cli/args.cpp
+  src/cli/cli.cpp
+  src/cli/common.cpp
+  src/cli/mirror_commands.cpp)
+add_library(couderline::cli ALIAS couderline_cli)
+target_link_libraries(couderline_cli PUBLIC couderline::core)
+couderline_warnings(couderline_cli)
+couderline_coverage(couderline_cli)
+couderline_sanitize(couderline_cli)
+
+add_executable(couderline src/cli/main.cpp)
+target_link_libraries(couderline PRIVATE couderline::cli)
+couderline_warnings(couderline)
+couderline_coverage(couderline)
+couderline_sanitize(couderline)
+
 if(COUDERLINE_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)

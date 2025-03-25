@@ -11,6 +11,7 @@ include(Catch)
 
 add_executable(couderline_tests
   cell_test.cpp
+  cli_test.cpp
   coating_test.cpp
   diagonal_test.cpp
   eyepiece_test.cpp
@@ -30,7 +31,8 @@ add_executable(couderline_tests
   tolerance_test.cpp
   tube_test.cpp
   units_test.cpp)
-target_link_libraries(couderline_tests PRIVATE couderline::core Catch2::Catch2WithMain)
+target_link_libraries(couderline_tests PRIVATE couderline::cli Catch2::Catch2WithMain)
+target_include_directories(couderline_tests PRIVATE ${PROJECT_SOURCE_DIR}/src/cli)
 couderline_warnings(couderline_tests)
 couderline_coverage(couderline_tests)
 couderline_sanitize(couderline_tests)

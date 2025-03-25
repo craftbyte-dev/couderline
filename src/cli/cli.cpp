@@ -1,0 +1,98 @@
+#include "couderline/cli.hpp"
+
+#include <array>
+#include <string>
+
+#include "commands.hpp"
+#include "couderline/error.hpp"
+#include "couderline/version.hpp"
+
+namespace cl::cli {
+namespace {
+
+constexpr std::array<Command, 1> commands{{
+    {"mirror", "a mirror's geometry, its blank and what figuring must take off",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--conic K] [--thickness T] "
+     "[--glass NAME]",
+     "Prints the focal ratio, the radius of curvature and the sagitta grinding cuts, the blank's\n"
+     "weight, and how far the conic departs from the sphere. Lengths take units: 6in, 150mm.",
+     mirror_command},
+}};
+
+const Command* find(const std::string& name) {
+    for (const Command& c : commands) {
+        if (c.name == name) {
+            return &c;
+        }
+    }
+    return nullptr;
+}
+
+void overview(std::ostream& out) {
+    out << "usage: couderline COMMAND [options]\n\ncommands:\n";
+    for (const Command& c : commands) {
+        out << "  " << c.name << std::string(12 - c.name.size(), ' ') << c.summary << "\n";
+    }
+    out << "\nRun 'couderline COMMAND --help' for a command's options.\n";
+}
+
+void help(const Command& c, std::ostream& out) {
+    out << "usage: couderline " << c.name << " " << c.usage << "\n\n"
+        << c.summary << ".\n\n"
+        << c.details << "\n";
+}
+
+}  // namespace
+
+int run(const std::vector<std::string>& words, std::istream& in, std::ostream& out,
+        std::ostream& err) {
+    if (words.empty()) {
+        overview(err);
+        return usage;
+    }
+    const std::string& name = words.front();
+    if (name == "help" || name == "--help" || name == "-h") {
+        if (words.size() == 1) {
+            overview(out);
+            return ok;
+        }
+        const Command* c = find(words[1]);
+        if (!c) {
+            err << "couderline: no command " << words[1] << "\n";
+            return usage;
+        }
+        help(*c, out);
+        return ok;
+    }
+    if (name == "--version" || name == "version") {
+        out << "couderline " << version << "\n";
+        return ok;
+    }
+    const Command* c = find(name);
+    if (!c) {
+        err << "couderline: no command " << name << "\n\n";
+        overview(err);
+        return usage;
+    }
+    Args args(std::vector<std::string>(words.begin() + 1, words.end()));
+    Streams io{in, out};
+    try {
+        if (args.flag("help")) {
+            help(*c, out);
+            return ok;
+        }
+        return c->run(args, io);
+    } catch (const UsageError& e) {
+        err << "couderline " << c->name << ": " << e.what() << "\nusage: couderline " << c->name
+            << " " << c->usage << "\n";
+        return usage;
+    } catch (const InputError& e) {
+        err << "couderline " << c->name << ": " << e.what() << "\n";
+        return failed;
+    } catch (const DesignError& e) {
+        err << "couderline " << c->name << ": " << e.what() << "\n";
+        return failed;
+    }
+}
+
+}  // namespace cl::cli

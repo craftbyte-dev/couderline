@@ -1,0 +1,63 @@
+#include <catch2/catch_test_macros.hpp>
+
+#include "cli_support.hpp"
+#include "couderline/version.hpp"
+
+using cli_test::run;
+
+TEST_CASE("help, version and words that are not commands") {
+    auto help = run({"help"});
+    CHECK(help.status == cl::cli::ok);
+    CHECK(help.out.find("  mirror      a mirror's geometry") != std::string::npos);
+    CHECK(run({"--version"}).out == std::string("couderline ") + cl::version + "\n");
+    auto one = run({"help", "mirror"});
+    CHECK(one.out.starts_with("usage: couderline mirror (FILE | --diameter D"));
+    CHECK(run({"mirror", "--help"}).out == one.out);
+    CHECK(run({}).status == cl::cli::usage);
+    auto none = run({"grind"});
+    CHECK(none.status == cl::cli::usage);
+    CHECK(none.err.starts_with("couderline: no command grind\n"));
+    CHECK(run({"help", "grind"}).status == cl::cli::usage);
+}
+
+TEST_CASE("a mirror from its figures") {
+    auto r = run({"mirror", "--diameter", "6in", "--focal-ratio", "8"});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out.starts_with(
+        "152.4 mm f/8.00, focal length 1219.2 mm, radius of curvature 2438.4 mm\n"));
+    CHECK(r.out.find("sagitta 1.191 mm") != std::string::npos);
+    CHECK(r.out.find("departs 291 nm from the sphere at the edge, 73 nm from the best sphere") !=
+          std::string::npos);
+    CHECK(r.out.find("the conic must be held within 0.95 of -1.00") != std::string::npos);
+}
+
+TEST_CASE("a mirror from its file") {
+    auto path = cli_test::scratch("six.ini", cli_test::six_inch);
+    auto r = run({"mirror", path});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out.starts_with("Garden six\n152.4 mm f/8.00"));
+    CHECK(r.out.find("pyrex blank 25.4 mm thick, 6.0 to 1, 1.01 kg") != std::string::npos);
+}
+
+TEST_CASE("a small slow mirror needs no figuring") {
+    auto r = run({"mirror", "--diameter", "4in", "--focal", "40in"});
+    CHECK(r.out.find("a sphere is within a quarter wave of it") != std::string::npos);
+}
+
+TEST_CASE("mirrors given wrongly") {
+    auto both = run({"mirror", "x.ini", "--diameter", "6in"});
+    CHECK(both.status == cl::cli::usage);
+    CHECK(both.err.starts_with("couderline mirror: give a mirror file or the mirror's figures"));
+    CHECK(run({"mirror", "--diameter", "6in"}).status == cl::cli::usage);
+    CHECK(run({"mirror", "--diameter", "6in", "--focal", "48in", "--focal-ratio", "8"}).status ==
+          cl::cli::usage);
+    CHECK(run({"mirror", "--diameter", "big", "--focal-ratio", "8"})
+              .err.starts_with("couderline mirror: --diameter: \"big\" is not a length"));
+    CHECK(run({"mirror", "--diameter", "6in", "--focal-ratio", "eight"}).status == cl::cli::usage);
+    CHECK(run({"mirror", "--diameter", "6in", "--focal-ratio", "8", "--shiny"})
+              .err.starts_with("couderline mirror: no option --shiny"));
+    CHECK(run({"mirror", "--diameter", "6in", "--focal-ratio", "0.5"}).status == cl::cli::failed);
+    auto missing = run({"mirror", "no/such.ini"});
+    CHECK(missing.status == cl::cli::failed);
+    CHECK(missing.err == "couderline mirror: no/such.ini: cannot read the file\n");
+}

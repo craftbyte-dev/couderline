@@ -1,0 +1,34 @@
+#pragma once
+
+#include <istream>
+#include <ostream>
+#include <string_view>
+
+#include "args.hpp"
+#include "couderline/project.hpp"
+
+namespace cl::cli {
+
+/// The streams a command reads from and writes to.
+struct Streams {
+    std::istream& in;
+    std::ostream& out;
+};
+
+/// A command of the couderline program.
+struct Command {
+    std::string_view name;
+    std::string_view summary;
+    std::string_view usage;
+    /// What it prints and what its options do, shown by --help.
+    std::string_view details;
+    int (*run)(Args&, Streams&);
+};
+
+/// The mirror a command works on: from a mirror file named on the command line, or from
+/// --diameter with --focal or --focal-ratio, and --conic, --thickness and --glass.
+Project load(Args& args);
+
+int mirror_command(Args& args, Streams& io);
+
+}  // namespace cl::cli
