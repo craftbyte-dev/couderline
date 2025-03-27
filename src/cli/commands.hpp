@@ -29,6 +29,10 @@ struct Command {
 /// --diameter with --focal or --focal-ratio, and --conic, --thickness and --glass.
 Project load(Args& args);
 
+/// Changes a project's screen and tester by --zones, --hole, --source and --wavelength.
+void tester_options(Args& args, Project& p);
+
 int mirror_command(Args& args, Streams& io);
+int zones_command(Args& args, Streams& io);
 
 }  // namespace cl::cli

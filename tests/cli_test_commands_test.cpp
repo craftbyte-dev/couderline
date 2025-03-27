@@ -1,0 +1,36 @@
+#include <catch2/catch_test_macros.hpp>
+
+#include "cli_support.hpp"
+
+using cli_test::run;
+
+TEST_CASE("the zones of a six inch") {
+    auto path = cli_test::scratch("zones.ini", cli_test::six_inch);
+    auto r = run({"zones", path});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(
+        r.out.starts_with("5 zones of equal area, the source moving; millimetres\n"
+                          "zone  inner  outer  middle  reading  tolerance\n"
+                          "   1    0.0   34.1    17.0    0.000      0.768\n"));
+    // the edge zone reads (72.2^2 - 17.0^2) / 4876.8 from the first, and may be 5.37 um times
+    // 2438.4 / 72.2 off
+    CHECK(r.out.ends_with("   5   68.2   76.2    72.2    1.009      0.181\n"));
+}
+
+TEST_CASE("zones changed on the command line") {
+    auto r = run({"zones", "--diameter", "8in", "--focal-ratio", "6", "--zones", "7", "--hole",
+                  "20mm", "--source", "fixed"});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out.starts_with("7 zones of equal area, the source fixed"));
+    CHECK(r.out.find("\n   1   20.0   42.6    31.3    0.000") != std::string::npos);
+    // a fixed source reads twice as far
+    CHECK(r.out.ends_with("   7   94.4  101.6    98.0    3.535      0.200\n"));
+}
+
+TEST_CASE("zones asked for wrongly") {
+    auto path = cli_test::scratch("zones2.ini", cli_test::six_inch);
+    CHECK(run({"zones", path, "--zones", "4.5"}).status == cl::cli::usage);
+    CHECK(run({"zones", path, "--zones", "1"}).status == cl::cli::failed);
+    CHECK(run({"zones", path, "--source", "laser"}).status == cl::cli::usage);
+    CHECK(run({"zones", path, "--wavelength", "50"}).status == cl::cli::usage);
+}

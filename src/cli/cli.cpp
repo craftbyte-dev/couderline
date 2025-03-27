@@ -10,13 +10,22 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 1> commands{{
+constexpr std::array<Command, 2> commands{{
     {"mirror", "a mirror's geometry, its blank and what figuring must take off",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--conic K] [--thickness T] "
      "[--glass NAME]",
      "Prints the focal ratio, the radius of curvature and the sagitta grinding cuts, the blank's\n"
      "weight, and how far the conic departs from the sphere. Lengths take units: 6in, 150mm.",
      mirror_command},
+    {"zones", "the Couder screen's zones and the readings a perfect mirror gives",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--zones N] [--hole R] [--source "
+     "moving|fixed] [--wavelength NM]",
+     "Prints each zone's edges and middle, the knife's reading a perfect mirror of the conic gives "
+     "there\n"
+     "from the first zone's, and how far a reading may be off before the zone's light misses the "
+     "Airy\n"
+     "disc. A file's [screen] and [tester] are used unless the options say otherwise.",
+     zones_command},
 }};
 
 const Command* find(const std::string& name) {

@@ -55,7 +55,8 @@ add_library(couderline_cli
   src/cli/args.cpp
   src/cli/cli.cpp
   src/cli/common.cpp
-  src/cli/mirror_commands.cpp)
+  src/cli/mirror_commands.cpp
+  src/cli/test_commands.cpp)
 add_library(couderline::cli ALIAS couderline_cli)
 target_link_libraries(couderline_cli PUBLIC couderline::core)
 couderline_warnings(couderline_cli)
