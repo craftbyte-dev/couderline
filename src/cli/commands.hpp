@@ -33,6 +33,7 @@ Project load(Args& args);
 void tester_options(Args& args, Project& p);
 
 int mirror_command(Args& args, Streams& io);
+int reduce_command(Args& args, Streams& io);
 int zones_command(Args& args, Streams& io);
 
 }  // namespace cl::cli

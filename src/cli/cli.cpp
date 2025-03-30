@@ -10,13 +10,23 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 2> commands{{
+constexpr std::array<Command, 3> commands{{
     {"mirror", "a mirror's geometry, its blank and what figuring must take off",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--conic K] [--thickness T] "
      "[--glass NAME]",
      "Prints the focal ratio, the radius of curvature and the sagitta grinding cuts, the blank's\n"
      "weight, and how far the conic departs from the sphere. Lengths take units: 6in, 150mm.",
      mirror_command},
+    {"reduce", "Foucault readings reduced to the mirror's figure",
+     "MIRROR.ini READINGS.csv [--session LABEL | --all]",
+     "Reduces a night's readings, the last in the sheet unless --session names one: each zone's "
+     "error\n"
+     "against the ideal reading and its tolerance, the conic the readings fit, the wavefront's "
+     "peak to\n"
+     "valley and rms, the Strehl ratio, and what to do next. --all gives one line for each night, "
+     "to\n"
+     "see the figure come in. Exits 3 when the mirror is not yet within its tolerances.",
+     reduce_command},
     {"zones", "the Couder screen's zones and the readings a perfect mirror gives",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--zones N] [--hole R] [--source "
      "moving|fixed] [--wavelength NM]",

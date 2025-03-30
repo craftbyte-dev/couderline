@@ -1,0 +1,68 @@
+#include <catch2/catch_test_macros.hpp>
+
+#include "cli_support.hpp"
+
+using cli_test::run;
+
+namespace {
+
+/// Three nights on the six inch: a sphere, half way, and finished, the zone middles of a five
+/// zone screen read with a moving source.
+const char* nights =
+    "zone,sphere,half way,done\n"
+    "1,0,0,0\n"
+    "2,0,0.143,0.287\n"
+    "3,0,0.265,0.530\n"
+    "4,0,0.385,0.770\n"
+    "5,0,0.504,1.009\n"
+    "5,,,1.010\n";
+
+}  // namespace
+
+TEST_CASE("the last night, a finished mirror") {
+    auto mirror = cli_test::scratch("reduce.ini", cli_test::six_inch);
+    auto sheet = cli_test::scratch("reduce.csv", nights);
+    auto r = run({"reduce", mirror, sheet});
+    INFO(r.out);
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out.starts_with("done\nzone  middle  measured  ideal  error  tolerance  spread\n"));
+    CHECK(r.out.find("conic -1.00;") != std::string::npos);
+    CHECK(r.out.find("Rayleigh's quarter wave met, Marechal's fourteenth met\n") !=
+          std::string::npos);
+    CHECK(r.out.ends_with("within every tolerance: it is finished, and ready to be coated\n"));
+}
+
+TEST_CASE("a night still to figure") {
+    auto mirror = cli_test::scratch("reduce2.ini", cli_test::six_inch);
+    auto sheet = cli_test::scratch("reduce2.csv", nights);
+    auto r = run({"reduce", mirror, sheet, "--session", "sphere"});
+    CHECK(r.status == cl::cli::findings);
+    CHECK(r.out.starts_with("sphere\n"));
+    CHECK(r.out.find("conic 0.00;") != std::string::npos);
+    CHECK(r.out.find("undercorrected, a conic of 0.00 where -1.00 is wanted: deepen the centre") !=
+          std::string::npos);
+}
+
+TEST_CASE("every night at once") {
+    auto mirror = cli_test::scratch("reduce3.ini", cli_test::six_inch);
+    auto sheet = cli_test::scratch("reduce3.csv", nights);
+    auto r = run({"reduce", mirror, sheet, "--all"});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out.starts_with("session   conic"));
+    CHECK(r.out.find("\nsphere     0.00") != std::string::npos);
+    CHECK(r.out.find("\nhalf way  -0.50") != std::string::npos);
+    CHECK(r.out.find("\ndone      -1.00  under 1/100  under 1/100    1.00\n") != std::string::npos);
+    CHECK(r.out.find("\nhalf way  -0.50  1/11.2       1/26.8         0.95\n") != std::string::npos);
+}
+
+TEST_CASE("readings that cannot be reduced") {
+    auto mirror = cli_test::scratch("reduce4.ini", cli_test::six_inch);
+    auto sheet = cli_test::scratch("reduce4.csv", nights);
+    CHECK(run({"reduce", mirror}).status == cl::cli::usage);
+    CHECK(run({"reduce", mirror, sheet, "--session", "monday"}).status == cl::cli::usage);
+    CHECK(run({"reduce", mirror, sheet, "--session", "done", "--all"}).status == cl::cli::usage);
+    auto short_ = cli_test::scratch("reduce5.csv", "zone,a\n1,0\n2,0.1\n");
+    auto r = run({"reduce", mirror, short_});
+    CHECK(r.status == cl::cli::failed);
+    CHECK(r.err.find(short_ + ", line 1: a has no reading of zone 3") != std::string::npos);
+}
