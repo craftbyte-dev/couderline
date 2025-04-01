@@ -4,6 +4,7 @@
 #include "commands.hpp"
 #include "couderline/cli.hpp"
 #include "couderline/foucault.hpp"
+#include "couderline/mask.hpp"
 #include "couderline/text.hpp"
 #include "couderline/tolerance.hpp"
 #include "couderline/units.hpp"
@@ -72,6 +73,32 @@ int zones_command(Args& args, Streams& io) {
     std::snprintf(buf, sizeof buf, "%zu zones of equal area, the source %s; millimetres\n",
                   p.zones.size(), p.source == foucault::Source::moving ? "moving" : "fixed");
     io.out << buf << t.str();
+    return ok;
+}
+
+int mask_command(Args& args, Streams& io) {
+    auto out = args.option("out");
+    auto spread = args.number("spread");
+    auto zones = args.option("zones");
+    auto hole = args.option("hole");
+    std::vector<std::string> rest;
+    if (zones)
+        rest.insert(rest.end(), {"--zones", *zones});
+    if (hole)
+        rest.insert(rest.end(), {"--hole", *hole});
+    Project p = load(args);
+    Args tester(rest);
+    tester_options(tester, p);
+    tester.finish(0, 0);
+    std::string title = p.name.empty() ? "Couder screen" : "Couder screen for " + p.name;
+    std::string svg = mask_svg(p.mirror, p.zones, spread ? *spread : 12, title);
+    if (!out) {
+        io.out << svg;
+        return ok;
+    }
+    save(*out, svg);
+    io.out << "wrote " << *out << ": " << p.zones.size()
+           << " zones; print it at 100% and check the bar against a ruler\n";
     return ok;
 }
 

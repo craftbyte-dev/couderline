@@ -1,3 +1,5 @@
+#include <fstream>
+
 #include "commands.hpp"
 #include "couderline/error.hpp"
 #include "couderline/text.hpp"
@@ -38,6 +40,14 @@ Project load(Args& args) {
     p.mirror.check();
     p.zones = foucault::screen(p.mirror, 6);
     return p;
+}
+
+void save(const std::string& path, const std::string& text) {
+    std::ofstream file(path, std::ios::binary);
+    file << text;
+    if (!file) {
+        throw InputError("cannot write the file", 0, path);
+    }
 }
 
 }  // namespace cl::cli

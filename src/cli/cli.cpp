@@ -10,7 +10,15 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 3> commands{{
+constexpr std::array<Command, 4> commands{{
+    {"mask", "a Couder screen to print at its size and cut out",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--zones N] [--hole R] [--spread "
+     "DEGREES] [--out FILE.svg]",
+     "Draws the screen's zones as pairs of windows either side of the centre, numbered, in an SVG\n"
+     "whose units are millimetres, with a bar to check the print's scale. --spread sets how far "
+     "each\n"
+     "window reaches above and below the line through the centre, 12 degrees unless given.",
+     mask_command},
     {"mirror", "a mirror's geometry, its blank and what figuring must take off",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--conic K] [--thickness T] "
      "[--glass NAME]",

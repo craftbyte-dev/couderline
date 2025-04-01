@@ -29,9 +29,13 @@ struct Command {
 /// --diameter with --focal or --focal-ratio, and --conic, --thickness and --glass.
 Project load(Args& args);
 
+/// Writes a file as given, an InputError naming it if it cannot be written.
+void save(const std::string& path, const std::string& text);
+
 /// Changes a project's screen and tester by --zones, --hole, --source and --wavelength.
 void tester_options(Args& args, Project& p);
 
+int mask_command(Args& args, Streams& io);
 int mirror_command(Args& args, Streams& io);
 int reduce_command(Args& args, Streams& io);
 int zones_command(Args& args, Streams& io);
