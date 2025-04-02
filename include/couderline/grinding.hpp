@@ -32,9 +32,9 @@ struct Stage {
     std::string done_when;
 };
 
-/// The glass a wet set of a grit takes off a mirror, millimetres: it goes with the size of the
-/// grains and falls as the area to be worked grows. A rule of thumb from mirror makers' logs, for a
-/// full size tool and a third diameter stroke.
+/// The glass a wet set of a grit takes off a mirror, millimetres: it goes with the square root of
+/// the grains' size and falls as the area to be worked grows. A rule of thumb from mirror makers'
+/// logs, for a full size tool and a third diameter stroke.
 double rate(const Grit& g, double diameter);
 
 /// The schedule to grind a mirror from where it is, its sagitta now `cut` millimetres, to the end

@@ -10,7 +10,16 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 4> commands{{
+constexpr std::array<Command, 5> commands{{
+    {"grind", "the grinding schedule from where the curve stands to the finest grit",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--cut MM | --reading MM --span MM "
+     "[--ball MM]]",
+     "Lists each grit from hogging down, the glass it takes off and the wets it needs. --cut is "
+     "the\n"
+     "depth already ground; a spherometer --reading with the --span of its feet, and --ball for "
+     "ball\n"
+     "feet, works it out instead. Exits 3 when the curve is already deeper than wanted.",
+     grind_command},
     {"mask", "a Couder screen to print at its size and cut out",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--zones N] [--hole R] [--spread "
      "DEGREES] [--out FILE.svg]",

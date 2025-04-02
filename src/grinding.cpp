@@ -56,7 +56,9 @@ double rate(const Grit& g, double diameter) {
         throw DesignError("a mirror to grind has a diameter");
     }
     double area = (diameter / six_inch) * (diameter / six_inch);
-    return eighty_on_six * (g.microns / 180) / area;
+    // finer grains cut less each but there are far more of them working at once, so removal falls
+    // more slowly than the grain's size: as its square root, which fits mirror makers' logs
+    return eighty_on_six * std::sqrt(g.microns / 180) / area;
 }
 
 std::vector<Stage> schedule(const Mirror& m, double cut) {

@@ -35,6 +35,7 @@ void save(const std::string& path, const std::string& text);
 /// Changes a project's screen and tester by --zones, --hole, --source and --wavelength.
 void tester_options(Args& args, Project& p);
 
+int grind_command(Args& args, Streams& io);
 int mask_command(Args& args, Streams& io);
 int mirror_command(Args& args, Streams& io);
 int reduce_command(Args& args, Streams& io);

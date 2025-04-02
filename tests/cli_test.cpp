@@ -14,10 +14,10 @@ TEST_CASE("help, version and words that are not commands") {
     CHECK(one.out.starts_with("usage: couderline mirror (FILE | --diameter D"));
     CHECK(run({"mirror", "--help"}).out == one.out);
     CHECK(run({}).status == cl::cli::usage);
-    auto none = run({"grind"});
+    auto none = run({"levitate"});
     CHECK(none.status == cl::cli::usage);
-    CHECK(none.err.starts_with("couderline: no command grind\n"));
-    CHECK(run({"help", "grind"}).status == cl::cli::usage);
+    CHECK(none.err.starts_with("couderline: no command levitate\n"));
+    CHECK(run({"help", "levitate"}).status == cl::cli::usage);
 }
 
 TEST_CASE("a mirror from its figures") {
