@@ -10,7 +10,7 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 5> commands{{
+constexpr std::array<Command, 6> commands{{
     {"grind", "the grinding schedule from where the curve stands to the finest grit",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--cut MM | --reading MM --span MM "
      "[--ball MM]]",
@@ -44,6 +44,14 @@ constexpr std::array<Command, 5> commands{{
      "to\n"
      "see the figure come in. Exits 3 when the mirror is not yet within its tolerances.",
      reduce_command},
+    {"spherometer",
+     "a spherometer's reading as a radius of curvature, or the reading a curve should give",
+     "--span MM [--ball MM] (--reading MM [--convex] [--resolution MM] | --radius MM | --focal MM)",
+     "With a --reading, prints the radius and focal length it means and how far a gauge read to\n"
+     "--resolution, 0.01 mm unless given, leaves the radius in doubt; --convex reads a tool. With "
+     "the\n"
+     "--radius or --focal wanted, prints the reading to grind to.",
+     spherometer_command},
     {"zones", "the Couder screen's zones and the readings a perfect mirror gives",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--zones N] [--hole R] [--source "
      "moving|fixed] [--wavelength NM]",

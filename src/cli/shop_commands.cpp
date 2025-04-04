@@ -64,4 +64,45 @@ int grind_command(Args& args, Streams& io) {
     return ok;
 }
 
+int spherometer_command(Args& args, Streams& io) {
+    using units::Kind;
+    auto span = args.quantity("span", Kind::length);
+    auto ball = args.quantity("ball", Kind::length);
+    auto reading = args.quantity("reading", Kind::length);
+    auto radius = args.quantity("radius", Kind::length);
+    auto focal = args.quantity("focal", Kind::length);
+    auto resolution = args.quantity("resolution", Kind::length);
+    bool convex = args.flag("convex");
+    args.finish(0, 0);
+    if (!span) {
+        throw UsageError("give the --span from the gauge to a foot");
+    }
+    int given = (reading ? 1 : 0) + (radius ? 1 : 0) + (focal ? 1 : 0);
+    if (given != 1) {
+        throw UsageError("give one of a --reading, the --radius wanted or the --focal wanted");
+    }
+    Spherometer s{*span, ball ? *ball : 0};
+    char buf[200];
+    if (reading) {
+        double r = convex ? s.convex(*reading) : s.concave(*reading);
+        std::snprintf(buf, sizeof buf, "a radius of curvature of %s, a focal length of %s\n",
+                      units::mm(r).c_str(), units::mm(r / 2).c_str());
+        io.out << buf;
+        double res = resolution ? *resolution : 0.01;
+        std::snprintf(buf, sizeof buf, "read to %s mm, the radius is good to %s either way\n",
+                      text::fixed(res, 3).c_str(), units::mm(s.uncertainty(*reading, res)).c_str());
+        io.out << buf;
+        return ok;
+    }
+    if (convex) {
+        throw UsageError("--convex reads a tool; give its --reading");
+    }
+    double want = radius ? *radius : 2 * *focal;
+    std::snprintf(buf, sizeof buf,
+                  "a radius of %s reads %s mm on this spherometer when the curve is done\n",
+                  units::mm(want).c_str(), text::fixed(s.reading(want), 3).c_str());
+    io.out << buf;
+    return ok;
+}
+
 }  // namespace cl::cli

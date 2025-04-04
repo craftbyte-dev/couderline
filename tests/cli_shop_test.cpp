@@ -43,3 +43,35 @@ TEST_CASE("grinding asked wrongly") {
     CHECK(run({"grind", mirror, "--reading", "0.5mm"}).status == cl::cli::usage);
     CHECK(run({"grind", mirror, "--cut", "-1mm"}).status == cl::cli::failed);
 }
+
+TEST_CASE("a spherometer reading as a curve") {
+    auto r = run({"spherometer", "--span", "50mm", "--reading", "0.5127mm"});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out ==
+          "a radius of curvature of 2438.3 mm, a focal length of 1219.2 mm\n"
+          "read to 0.010 mm, the radius is good to 47.5 mm either way\n");
+    auto tool = run({"spherometer", "--span", "50mm", "--ball", "3mm", "--reading", "0.5127mm",
+                     "--convex", "--resolution", "0.002mm"});
+    CHECK(tool.out.starts_with("a radius of curvature of 2435.3 mm"));
+    CHECK(tool.out.find("good to 9.5 mm") != std::string::npos);
+}
+
+TEST_CASE("the reading to grind to") {
+    auto r = run({"spherometer", "--span", "50mm", "--focal", "48in"});
+    CHECK(r.out ==
+          "a radius of 2438.4 mm reads 0.513 mm on this spherometer when the curve is done\n");
+    CHECK(run({"spherometer", "--span", "50mm", "--radius", "2438.4mm"}).out == r.out);
+}
+
+TEST_CASE("a spherometer asked wrongly") {
+    CHECK(run({"spherometer", "--reading", "0.5mm"}).status == cl::cli::usage);
+    CHECK(run({"spherometer", "--span", "50mm"}).status == cl::cli::usage);
+    CHECK(
+        run({"spherometer", "--span", "50mm", "--reading", "0.5mm", "--radius", "2000mm"}).status ==
+        cl::cli::usage);
+    CHECK(run({"spherometer", "--span", "50mm", "--radius", "2000mm", "--convex"}).status ==
+          cl::cli::usage);
+    CHECK(run({"spherometer", "--span", "50mm", "--radius", "40mm"}).status == cl::cli::failed);
+    CHECK(run({"spherometer", "--span", "50mm", "--reading", "0.5mm", "x"}).status ==
+          cl::cli::usage);
+}

@@ -39,6 +39,7 @@ int grind_command(Args& args, Streams& io);
 int mask_command(Args& args, Streams& io);
 int mirror_command(Args& args, Streams& io);
 int reduce_command(Args& args, Streams& io);
+int spherometer_command(Args& args, Streams& io);
 int zones_command(Args& args, Streams& io);
 
 }  // namespace cl::cli
