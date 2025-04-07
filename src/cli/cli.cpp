@@ -10,7 +10,7 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 6> commands{{
+constexpr std::array<Command, 8> commands{{
     {"grind", "the grinding schedule from where the curve stands to the finest grit",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--cut MM | --reading MM --span MM "
      "[--ball MM]]",
@@ -44,6 +44,15 @@ constexpr std::array<Command, 6> commands{{
      "to\n"
      "see the figure come in. Exits 3 when the mirror is not yet within its tolerances.",
      reduce_command},
+    {"ronchi", "the ronchigram a grating shows, drawn as an SVG",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) --offset MM [--lpi N] [--pixels N] "
+     "[--out FILE.svg]",
+     "Draws what a Ronchi grating of --lpi lines an inch, 100 unless given, shows of the mirror "
+     "set\n"
+     "--offset from the centre of curvature, inside it when negative. Compare it with the glass: "
+     "bands\n"
+     "that bow the same way and as much mean the figure is there.",
+     ronchi_command},
     {"spherometer",
      "a spherometer's reading as a radius of curvature, or the reading a curve should give",
      "--span MM [--ball MM] (--reading MM [--convex] [--resolution MM] | --radius MM | --focal MM)",
@@ -52,6 +61,11 @@ constexpr std::array<Command, 6> commands{{
      "the\n"
      "--radius or --focal wanted, prints the reading to grind to.",
      spherometer_command},
+    {"tolerance", "how close to its figure a mirror must be",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--wavelength NM]",
+     "Prints how far a sphere is from the paraboloid, the range of conics Rayleigh's quarter wave\n"
+     "allows, whether a sphere will do, and each zone's tolerance on its Foucault reading.",
+     tolerance_command},
     {"zones", "the Couder screen's zones and the readings a perfect mirror gives",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--zones N] [--hole R] [--source "
      "moving|fixed] [--wavelength NM]",

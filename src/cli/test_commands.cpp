@@ -1,3 +1,4 @@
+#include <cmath>
 #include <cstdio>
 #include <string>
 
@@ -5,6 +6,7 @@
 #include "couderline/cli.hpp"
 #include "couderline/foucault.hpp"
 #include "couderline/mask.hpp"
+#include "couderline/ronchi.hpp"
 #include "couderline/text.hpp"
 #include "couderline/tolerance.hpp"
 #include "couderline/units.hpp"
@@ -99,6 +101,64 @@ int mask_command(Args& args, Streams& io) {
     save(*out, svg);
     io.out << "wrote " << *out << ": " << p.zones.size()
            << " zones; print it at 100% and check the bar against a ruler\n";
+    return ok;
+}
+
+int ronchi_command(Args& args, Streams& io) {
+    auto lpi = args.number("lpi");
+    auto offset = args.quantity("offset", units::Kind::length);
+    auto out = args.option("out");
+    auto pixels = args.number("pixels");
+    Project p = load(args);
+    if (!offset) {
+        throw UsageError(
+            "give the grating's --offset from the centre of curvature, as -6mm inside");
+    }
+    if (pixels && *pixels != static_cast<int>(*pixels)) {
+        throw UsageError("--pixels takes a whole number");
+    }
+    ronchi::Grating g{lpi ? *lpi : 100, *offset};
+    std::string svg = ronchi::svg(p.mirror, g, pixels ? static_cast<int>(*pixels) : 240);
+    char buf[200];
+    std::snprintf(
+        buf, sizeof buf,
+        "a %s line grating %s %s the centre of curvature: about %s bands across a sphere\n",
+        text::fixed(g.lpi, 0).c_str(), units::mm(std::abs(g.offset)).c_str(),
+        g.offset < 0 ? "inside" : "outside", text::fixed(ronchi::bands(p.mirror, g), 1).c_str());
+    if (!out) {
+        io.out << svg;
+        return ok;
+    }
+    save(*out, svg);
+    io.out << buf << "wrote " << *out << "\n";
+    return ok;
+}
+
+int tolerance_command(Args& args, Streams& io) {
+    auto wavelength = args.quantity("wavelength", units::Kind::wavelength);
+    Project p = load(args);
+    if (wavelength) {
+        p.wavelength = *wavelength;
+    }
+    const Mirror& m = p.mirror;
+    char buf[240];
+    std::snprintf(buf, sizeof buf,
+                  "at %.0f nm a sphere is %s wave from the paraboloid at best focus\n",
+                  p.wavelength, text::fixed(conic_error(m, 1) / (p.wavelength * 1e-6), 3).c_str());
+    io.out << buf;
+    double dk = conic_tolerance(m, rayleigh, p.wavelength);
+    std::snprintf(buf, sizeof buf, "Rayleigh's quarter wave allows a conic from %s to %s\n",
+                  text::fixed(m.conic - dk, 2).c_str(), text::fixed(m.conic + dk, 2).c_str());
+    io.out << buf;
+    io.out << (sphere_will_do(m, p.wavelength) ? "a sphere will do: polish it spherical and stop\n"
+                                               : "a sphere will not do: it must be parabolised\n");
+    text::Table t({"zone", "middle", "tolerance"});
+    for (std::size_t i = 0; i < p.zones.size(); ++i) {
+        double h = p.zones[i].centre();
+        t.row({std::to_string(i + 1), text::fixed(h, 1),
+               text::fixed(zone_tolerance(m, h, p.wavelength, p.source), 3)});
+    }
+    io.out << "each zone's reading may be off by, millimetres:\n" << t.str();
     return ok;
 }
 

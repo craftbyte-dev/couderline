@@ -15,6 +15,7 @@ add_executable(couderline_tests
   cli_shop_test.cpp
   cli_test.cpp
   cli_test_commands_test.cpp
+  cli_tolerance_test.cpp
   coating_test.cpp
   diagonal_test.cpp
   eyepiece_test.cpp
