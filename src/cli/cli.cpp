@@ -10,7 +10,15 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 8> commands{{
+constexpr std::array<Command, 10> commands{{
+    {"diagonal", "the diagonal that lights a field fully",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) --throw MM [--field MM]",
+     "Sizes the diagonal for a --throw from its centre to the focus and a --field to light fully "
+     "at\n"
+     "the focus, nothing unless given; prints the exact size and the stock one, with its offset "
+     "and\n"
+     "the obstruction.",
+     diagonal_command},
     {"grind", "the grinding schedule from where the curve stands to the finest grit",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--cut MM | --reading MM --span MM "
      "[--ball MM]]",
@@ -66,6 +74,13 @@ constexpr std::array<Command, 8> commands{{
      "Prints how far a sphere is from the paraboloid, the range of conics Rayleigh's quarter wave\n"
      "allows, whether a sphere will do, and each zone's tolerance on its Foucault reading.",
      tolerance_command},
+    {"tube", "a Newtonian's tube laid out round the mirror and focuser", "FILE",
+     "Lays out the tube from the mirror file's [tube]: the tube's diameters, the diagonal's "
+     "distance\n"
+     "from the mirror and the focus, and the length, with the diagonal the file names or the stock "
+     "size\n"
+     "that lights its field.",
+     tube_command},
     {"zones", "the Couder screen's zones and the readings a perfect mirror gives",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--zones N] [--hole R] [--source "
      "moving|fixed] [--wavelength NM]",
