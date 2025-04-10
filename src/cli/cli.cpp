@@ -10,7 +10,7 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 10> commands{{
+constexpr std::array<Command, 13> commands{{
     {"diagonal", "the diagonal that lights a field fully",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) --throw MM [--field MM]",
      "Sizes the diagonal for a --throw from its centre to the focus and a --field to light fully "
@@ -19,6 +19,21 @@ constexpr std::array<Command, 10> commands{{
      "and\n"
      "the obstruction.",
      diagonal_command},
+    {"eyepiece", "what an eyepiece shows, or a set to start with",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--eyepiece MM [--apparent DEGREES] "
+     "[--stop MM] [--barlow N]]",
+     "With --eyepiece, prints its power, exit pupil and true field, from the --stop when given; "
+     "exits 3\n"
+     "past the highest useful power or an exit pupil wider than the eye's. Without, prints the "
+     "range of\n"
+     "useful powers and a set of eyepieces chosen by their exit pupils.",
+     eyepiece_command},
+    {"field", "the coma free field, collimation tolerance and depth of focus",
+     "(FILE | --diameter D (--focal F | --focal-ratio N))",
+     "Prints the field coma leaves sharp, how closely to collimate, the depth of focus, and how "
+     "much of\n"
+     "the field stays sharp on a flat camera sensor.",
+     field_command},
     {"grind", "the grinding schedule from where the curve stands to the finest grit",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--cut MM | --reading MM --span MM "
      "[--ball MM]]",
@@ -61,6 +76,14 @@ constexpr std::array<Command, 10> commands{{
      "bands\n"
      "that bow the same way and as much mean the figure is there.",
      ronchi_command},
+    {"sky", "what the telescope can do on the sky",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--obstruction SHARE] [--coating NAME]",
+     "Prints the resolution limits, light grasp, faintest star and Airy disc; with an "
+     "--obstruction,\n"
+     "a share of the diameter, what it costs; with a --coating on both mirrors, the light that "
+     "reaches\n"
+     "the eye.",
+     sky_command},
     {"spherometer",
      "a spherometer's reading as a radius of curvature, or the reading a curve should give",
      "--span MM [--ball MM] (--reading MM [--convex] [--resolution MM] | --radius MM | --focal MM)",
