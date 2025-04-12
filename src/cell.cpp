@@ -1,6 +1,7 @@
 #include "couderline/cell.hpp"
 
 #include <cmath>
+#include <cstdio>
 
 #include "couderline/error.hpp"
 
@@ -80,6 +81,34 @@ std::vector<Point> cell_layout(const Mirror& m, int points) {
         default:
             throw DesignError("a cell here has 3, 9, 18 or 27 points");
     }
+    return out;
+}
+
+std::string cell_svg(const Mirror& m, const std::vector<Point>& points) {
+    m.check();
+    double margin = 10;
+    double r = m.radius();
+    double size = 2 * (r + margin);
+    double c = r + margin;
+    std::string out;
+    char buf[240];
+    std::snprintf(buf, sizeof buf,
+                  "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%.1fmm\" height=\"%.1fmm\" "
+                  "viewBox=\"0 0 %.1f %.1f\">\n",
+                  size, size, size, size);
+    out += buf;
+    std::snprintf(buf, sizeof buf,
+                  "<circle cx=\"%.2f\" cy=\"%.2f\" r=\"%.2f\" fill=\"none\" stroke=\"#000\" "
+                  "stroke-width=\"0.3\"/>\n",
+                  c, c, r);
+    out += buf;
+    out += "<g fill=\"#b33\">\n";
+    for (const Point& p : points) {
+        std::snprintf(buf, sizeof buf, "<circle cx=\"%.2f\" cy=\"%.2f\" r=\"2\"/>\n", c + p.x,
+                      c - p.y);
+        out += buf;
+    }
+    out += "</g>\n</svg>\n";
     return out;
 }
 

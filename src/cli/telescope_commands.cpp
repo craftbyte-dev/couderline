@@ -1,11 +1,14 @@
+#include <cmath>
 #include <cstdio>
 #include <string>
 
 #include "commands.hpp"
+#include "couderline/cell.hpp"
 #include "couderline/cli.hpp"
 #include "couderline/diagonal.hpp"
 #include "couderline/error.hpp"
 #include "couderline/text.hpp"
+#include "couderline/thermal.hpp"
 #include "couderline/tube.hpp"
 #include "couderline/units.hpp"
 
@@ -70,6 +73,83 @@ int diagonal_command(Args& args, Streams& io) {
                   units::mm(exact.minor).c_str());
     io.out << buf;
     describe(p.mirror, stock_diagonal(p.mirror, *throw_, field ? *field : 0), io.out);
+    return ok;
+}
+
+int cell_command(Args& args, Streams& io) {
+    auto points = args.number("points");
+    auto out = args.option("out");
+    Project p = load(args);
+    const Mirror& m = p.mirror;
+    Cell c = cell_for(m);
+    if (points) {
+        if (*points != static_cast<int>(*points)) {
+            throw UsageError("--points takes a whole number");
+        }
+        c.points = static_cast<int>(*points);
+        c.layout = cell_layout(m, c.points);
+    }
+    char buf[240];
+    std::snprintf(
+        buf, sizeof buf,
+        "on a ring at its edge it would sag %s at the centre, %s of it beyond a refocus\n",
+        units::fine(edge_sag(m)).c_str(), units::fine(edge_figure_error(m)).c_str());
+    io.out << buf << c.reason << "\n";
+    text::Table t({"point", "x", "y", "from centre"});
+    for (std::size_t i = 0; i < c.layout.size(); ++i) {
+        const Point& q = c.layout[i];
+        t.row({std::to_string(i + 1), text::fixed(q.x, 1), text::fixed(q.y, 1),
+               text::fixed(std::hypot(q.x, q.y), 1)});
+    }
+    io.out << t.str();
+    if (out) {
+        save(*out, cell_svg(m, c.layout));
+        io.out << "wrote " << *out << "\n";
+    }
+    return ok;
+}
+
+namespace {
+
+/// A difference of temperature: kelvin, or degrees Celsius or Fahrenheit, with no offset.
+double difference(const std::string& text_) {
+    std::string t = text::lower(text::trim(text_));
+    double scale = 1;
+    if (!t.empty() && (t.back() == 'c' || t.back() == 'k')) {
+        t.pop_back();
+    } else if (!t.empty() && t.back() == 'f') {
+        t.pop_back();
+        scale = 5.0 / 9.0;
+    }
+    auto v = text::number(t);
+    if (!v) {
+        throw UsageError("\"" + text_ + "\" is not a difference of temperature, as 8C");
+    }
+    return *v * scale;
+}
+
+}  // namespace
+
+int cool_command(Args& args, Streams& io) {
+    auto warmer = args.option("warmer");
+    auto within = args.option("within");
+    bool fan_on = args.flag("fan");
+    Project p = load(args);
+    if (!warmer) {
+        throw UsageError("give how much --warmer than the night air the mirror is");
+    }
+    Cooling c = cooling(p.mirror, difference(*warmer), within ? difference(*within) : 0.5,
+                        fan_on ? fan : still_air);
+    char buf[240];
+    std::snprintf(buf, sizeof buf,
+                  "%s: a time constant of %s minutes; within %s of the air after %s minutes\n",
+                  fan_on ? "with a fan" : "in still air", text::fixed(c.time_constant, 0).c_str(),
+                  (within ? text::fixed(difference(*within), 1) : std::string("0.5")).c_str(),
+                  text::fixed(c.minutes, 0).c_str());
+    io.out << buf;
+    std::snprintf(buf, sizeof buf, "the focus moves %s mm as it cools; touch it up after an hour\n",
+                  text::fixed(c.focus_shift, 3).c_str());
+    io.out << buf;
     return ok;
 }
 

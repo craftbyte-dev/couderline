@@ -10,7 +10,22 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 13> commands{{
+constexpr std::array<Command, 15> commands{{
+    {"cell", "the cell a mirror wants and where its points go",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--points 3|9|18|27] [--out FILE.svg]",
+     "Prints how far the mirror would sag on a ring at its edge, the points it usually wants, and "
+     "where\n"
+     "they go; --points asks for another count and --out draws them under the mirror's outline.",
+     cell_command},
+    {"cool", "how long a mirror takes to settle to the night air",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) --warmer KELVIN [--within KELVIN] "
+     "[--fan]",
+     "Prints the mirror's time constant in still air, or with a --fan on its back, the minutes to "
+     "come\n"
+     "within --within of the air, half a degree unless given, and how far the focus moves "
+     "meanwhile.\n"
+     "Differences of temperature take C, K or F.",
+     cool_command},
     {"diagonal", "the diagonal that lights a field fully",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) --throw MM [--field MM]",
      "Sizes the diagonal for a --throw from its centre to the focus and a --field to light fully "

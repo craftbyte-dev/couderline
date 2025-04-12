@@ -40,4 +40,7 @@ Cell cell_for(const Mirror& m);
 /// twenty seven as nine and eighteen. Throws DesignError for other counts.
 std::vector<Point> cell_layout(const Mirror& m, int points);
 
+/// The cell's points under the mirror's outline, as an SVG drawn in millimetres to print at size.
+std::string cell_svg(const Mirror& m, const std::vector<Point>& points);
+
 }  // namespace cl
