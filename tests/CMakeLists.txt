@@ -26,6 +26,7 @@ add_executable(couderline_tests
   foucault_test.cpp
   grinding_test.cpp
   ini_test.cpp
+  json_test.cpp
   mask_test.cpp
   mirror_test.cpp
   performance_test.cpp
