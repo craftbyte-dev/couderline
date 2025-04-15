@@ -68,12 +68,12 @@ constexpr std::array<Command, 15> commands{{
      mask_command},
     {"mirror", "a mirror's geometry, its blank and what figuring must take off",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--conic K] [--thickness T] "
-     "[--glass NAME]",
+     "[--glass NAME] [--json]",
      "Prints the focal ratio, the radius of curvature and the sagitta grinding cuts, the blank's\n"
      "weight, and how far the conic departs from the sphere. Lengths take units: 6in, 150mm.",
      mirror_command},
     {"reduce", "Foucault readings reduced to the mirror's figure",
-     "MIRROR.ini READINGS.csv [--session LABEL | --all]",
+     "MIRROR.ini READINGS.csv [--session LABEL | --all] [--json]",
      "Reduces a night's readings, the last in the sheet unless --session names one: each zone's "
      "error\n"
      "against the ideal reading and its tolerance, the conic the readings fit, the wavefront's "
@@ -121,7 +121,7 @@ constexpr std::array<Command, 15> commands{{
      tube_command},
     {"zones", "the Couder screen's zones and the readings a perfect mirror gives",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--zones N] [--hole R] [--source "
-     "moving|fixed] [--wavelength NM]",
+     "moving|fixed] [--wavelength NM] [--json]",
      "Prints each zone's edges and middle, the knife's reading a perfect mirror of the conic gives "
      "there\n"
      "from the first zone's, and how far a reading may be off before the zone's light misses the "

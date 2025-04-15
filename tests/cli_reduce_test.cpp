@@ -66,3 +66,15 @@ TEST_CASE("readings that cannot be reduced") {
     CHECK(r.status == cl::cli::failed);
     CHECK(r.err.find(short_ + ", line 1: a has no reading of zone 3") != std::string::npos);
 }
+
+TEST_CASE("a reduction as JSON") {
+    auto mirror = cli_test::scratch("reduce6.ini", cli_test::six_inch);
+    auto sheet = cli_test::scratch("reduce6.csv", nights);
+    auto r = run({"reduce", mirror, sheet, "--session", "half way", "--json"});
+    CHECK(r.status == cl::cli::findings);
+    CHECK(r.out.starts_with("{\n  \"generator\": \"couderline "));
+    CHECK(r.out.find("\"kind\": \"reduction\",\n  \"session\": \"half way\",\n  \"conic\": -0.5") !=
+          std::string::npos);
+    CHECK(r.out.find("\"zonesOut\": [\n    5.0\n  ]") != std::string::npos);
+    CHECK(r.out.find("\"advice\": \"undercorrected") != std::string::npos);
+}

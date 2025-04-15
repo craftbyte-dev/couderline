@@ -5,6 +5,7 @@
 #include <string_view>
 
 #include "args.hpp"
+#include "couderline/json.hpp"
 #include "couderline/project.hpp"
 
 namespace cl::cli {
@@ -28,6 +29,9 @@ struct Command {
 /// The mirror a command works on: from a mirror file named on the command line, or from
 /// --diameter with --focal or --focal-ratio, and --conic, --thickness and --glass.
 Project load(Args& args);
+
+/// A JSON object that says what wrote it, for every document a command prints.
+json::Value document(const std::string& kind);
 
 /// Writes a file as given, an InputError naming it if it cannot be written.
 void save(const std::string& path, const std::string& text);

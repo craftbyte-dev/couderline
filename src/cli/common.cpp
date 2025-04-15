@@ -3,6 +3,7 @@
 #include "commands.hpp"
 #include "couderline/error.hpp"
 #include "couderline/text.hpp"
+#include "couderline/version.hpp"
 
 namespace cl::cli {
 
@@ -40,6 +41,12 @@ Project load(Args& args) {
     p.mirror.check();
     p.zones = foucault::screen(p.mirror, 6);
     return p;
+}
+
+json::Value document(const std::string& kind) {
+    json::Value v = json::Value::object();
+    v.put("generator", std::string("couderline ") + version).put("kind", kind);
+    return v;
 }
 
 void save(const std::string& path, const std::string& text) {

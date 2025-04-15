@@ -61,3 +61,15 @@ TEST_CASE("mirrors given wrongly") {
     CHECK(missing.status == cl::cli::failed);
     CHECK(missing.err == "couderline mirror: no/such.ini: cannot read the file\n");
 }
+
+TEST_CASE("a mirror and its zones as JSON") {
+    auto m = run({"mirror", "--diameter", "6in", "--focal-ratio", "8", "--json"});
+    CHECK(m.status == cl::cli::ok);
+    CHECK(m.out.find("\"kind\": \"mirror\"") != std::string::npos);
+    CHECK(m.out.find("\"focalRatio\": 8.0,") != std::string::npos);
+    CHECK(m.out.find("\"sphereWillDo\": false") != std::string::npos);
+    auto z = run({"zones", "--diameter", "6in", "--focal-ratio", "8", "--zones", "4", "--json"});
+    CHECK(z.out.find("\"kind\": \"zones\",\n  \"source\": \"moving\",\n  \"zones\": [") !=
+          std::string::npos);
+    CHECK(z.out.find("\"inner\": 0.0,") != std::string::npos);
+}

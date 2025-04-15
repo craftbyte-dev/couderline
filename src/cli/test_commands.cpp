@@ -43,6 +43,7 @@ void tester_options(Args& args, Project& p) {
 }
 
 int zones_command(Args& args, Streams& io) {
+    bool as_json = args.flag("json");
     // the tester's options are taken as written and put back once the mirror is known, so their
     // checks see what was given
     auto zones = args.option("zones");
@@ -64,6 +65,24 @@ int zones_command(Args& args, Streams& io) {
     tester.finish(0, 0);
 
     auto readings = foucault::readings(p.mirror, p.zones, p.source);
+    if (as_json) {
+        json::Value list = json::Value::array();
+        for (std::size_t i = 0; i < p.zones.size(); ++i) {
+            const auto& z = p.zones[i];
+            list.add(json::Value::object()
+                         .put("inner", z.inner)
+                         .put("outer", z.outer)
+                         .put("middle", z.centre())
+                         .put("reading", readings[i])
+                         .put("tolerance",
+                              zone_tolerance(p.mirror, z.centre(), p.wavelength, p.source)));
+        }
+        json::Value v = document("zones");
+        v.put("source", p.source == foucault::Source::moving ? "moving" : "fixed")
+            .put("zones", list);
+        io.out << v.str();
+        return ok;
+    }
     text::Table t({"zone", "inner", "outer", "middle", "reading", "tolerance"});
     for (std::size_t i = 0; i < p.zones.size(); ++i) {
         const auto& z = p.zones[i];

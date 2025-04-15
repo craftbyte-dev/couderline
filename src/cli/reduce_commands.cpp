@@ -56,6 +56,7 @@ void one(const Project& p, const foucault::Session& s, std::ostream& out) {
 int reduce_command(Args& args, Streams& io) {
     auto session = args.option("session");
     bool all = args.flag("all");
+    bool as_json = args.flag("json");
     auto words = args.finish(2, 2);
     if (session && all) {
         throw UsageError("give --session or --all, not both");
@@ -91,9 +92,38 @@ int reduce_command(Args& args, Streams& io) {
                 throw UsageError("no session " + *session + " in " + words[1]);
             }
         }
-        one(p, *pick, io.out);
         auto r = foucault::reduce(p.mirror, p.zones, pick->zeroed(), p.source, p.wavelength);
         Verdict v = judge(p.mirror, r, p.source);
+        if (as_json) {
+            json::Value zones = json::Value::array();
+            for (std::size_t i = 0; i < r.zones.size(); ++i) {
+                zones.add(json::Value::object()
+                              .put("middle", r.zones[i].centre())
+                              .put("measured", r.measured[i])
+                              .put("ideal", r.ideal[i])
+                              .put("error", r.error[i])
+                              .put("surface", r.surface[i]));
+            }
+            json::Value out_zones = json::Value::array();
+            for (int z : v.zones_out) {
+                out_zones.add(z);
+            }
+            json::Value d = document("reduction");
+            d.put("session", pick->label)
+                .put("conic", r.conic)
+                .put("pv", r.pv)
+                .put("rms", r.rms)
+                .put("strehl", r.strehl)
+                .put("wavelength", r.wavelength)
+                .put("rayleigh", v.rayleigh)
+                .put("marechal", v.marechal)
+                .put("zonesOut", out_zones)
+                .put("advice", v.advice)
+                .put("zones", zones);
+            io.out << d.str();
+        } else {
+            one(p, *pick, io.out);
+        }
         return v.rayleigh && v.marechal && v.zones_out.empty() ? ok : findings;
     } catch (const InputError& e) {
         throw e.from(words[1]);

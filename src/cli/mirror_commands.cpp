@@ -11,8 +11,27 @@
 namespace cl::cli {
 
 int mirror_command(Args& args, Streams& io) {
+    bool as_json = args.flag("json");
     Project p = load(args);
     const Mirror& m = p.mirror;
+    if (as_json) {
+        json::Value v = document("mirror");
+        v.put("name", p.name)
+            .put("diameter", m.diameter)
+            .put("focal", m.focal)
+            .put("focalRatio", m.focal_ratio())
+            .put("curvature", m.curvature())
+            .put("conic", m.conic)
+            .put("sagitta", m.sagitta())
+            .put("glass", m.glass)
+            .put("thickness", m.blank_thickness())
+            .put("weight", m.weight())
+            .put("edgeDeparture", m.departure(m.radius()))
+            .put("conicTolerance", conic_tolerance(m, rayleigh, p.wavelength))
+            .put("sphereWillDo", sphere_will_do(m, p.wavelength));
+        io.out << v.str();
+        return ok;
+    }
     auto& out = io.out;
     if (!p.name.empty()) {
         out << p.name << "\n";
