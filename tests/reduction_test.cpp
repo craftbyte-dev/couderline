@@ -83,3 +83,42 @@ TEST_CASE("readings that do not match the screen") {
     CHECK_THROWS_AS(fc::reduce(m, two, {0, 0}), cl::InputError);
     CHECK_THROWS_AS(fc::reduce(m, z, fc::readings(m, z), fc::Source::moving, 0), cl::InputError);
 }
+
+TEST_CASE("how well the readings fix the conic") {
+    cl::Mirror m = six();
+    auto z = fc::screen(m, 6);
+    auto exact = fc::reduce(m, z, fc::readings(m, z));
+    CHECK_THAT(exact.conic_error, WithinAbs(0, 1e-9));
+    // the same readings with a scatter of a few hundredths of a millimetre
+    auto r = fc::readings(m, z);
+    const double noise[] = {0.00, 0.03, -0.02, 0.04, -0.03, 0.02};
+    for (std::size_t i = 0; i < r.size(); ++i) {
+        r[i] += noise[i];
+    }
+    auto noisy = fc::reduce(m, z, r);
+    CHECK(noisy.conic_error > 0.02);
+    CHECK(noisy.conic_error < 0.3);
+    CHECK_THAT(noisy.conic, WithinAbs(-1, 3 * noisy.conic_error));
+    // twice the scatter, twice the doubt
+    for (std::size_t i = 0; i < r.size(); ++i) {
+        r[i] += noise[i];
+    }
+    CHECK_THAT(fc::reduce(m, z, r).conic_error, WithinRel(2 * noisy.conic_error, 1e-6));
+}
+
+TEST_CASE("a fixed source fixes the conic as well as a moving one") {
+    cl::Mirror m = six();
+    auto z = fc::screen(m, 6);
+    auto moving = fc::readings(m, z, fc::Source::moving);
+    auto fixed = fc::readings(m, z, fc::Source::fixed);
+    const double noise[] = {0.00, 0.02, -0.01, 0.03, -0.02, 0.01};
+    for (std::size_t i = 0; i < moving.size(); ++i) {
+        moving[i] += noise[i];
+        // the same error of the glass reads twice as far with the source fixed
+        fixed[i] += 2 * noise[i];
+    }
+    auto a = fc::reduce(m, z, moving, fc::Source::moving);
+    auto b = fc::reduce(m, z, fixed, fc::Source::fixed);
+    CHECK_THAT(b.conic, WithinAbs(a.conic, 1e-9));
+    CHECK_THAT(b.conic_error, WithinRel(a.conic_error, 1e-9));
+}

@@ -42,7 +42,8 @@ struct Verdict {
     bool marechal;
     /// The zones, numbered from 1, whose error is outside zone_tolerance.
     std::vector<int> zones_out;
-    /// A line for a person: what to do next.
+    /// A line for a person: what to do next. Readings too scattered to fix the conic within its
+    /// tolerance are sent back to be taken again before any glass is touched.
     std::string advice;
 };
 

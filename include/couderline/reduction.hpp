@@ -21,6 +21,9 @@ struct Reduction {
     std::vector<double> surface;
     /// The conic the readings best fit, whatever was wanted.
     double conic;
+    /// The standard error of that conic, from how far the readings scatter about the fit: nothing
+    /// for readings that lie on it, and large when a night's readings wander.
+    double conic_error;
     /// Peak to valley and root mean square of the wavefront, in waves of the wavelength given.
     double pv;
     double rms;

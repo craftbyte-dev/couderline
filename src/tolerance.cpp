@@ -62,7 +62,12 @@ Verdict judge(const Mirror& m, const foucault::Reduction& r, foucault::Source so
         }
     }
     char buf[160];
-    if (v.rayleigh && v.marechal && v.zones_out.empty()) {
+    if (3 * r.conic_error > conic_tolerance(m, rayleigh, r.wavelength)) {
+        // three standard errors span the whole tolerance: the readings cannot say which way to go
+        v.advice =
+            "the readings scatter too much to judge the conic by: read each zone three "
+            "times or more";
+    } else if (v.rayleigh && v.marechal && v.zones_out.empty()) {
         v.advice = "within every tolerance: it is finished, and ready to be coated";
     } else if (r.conic > m.conic + 0.05) {
         std::snprintf(buf, sizeof buf,

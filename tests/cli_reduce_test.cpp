@@ -51,8 +51,10 @@ TEST_CASE("every night at once") {
     CHECK(r.out.starts_with("session   conic"));
     CHECK(r.out.find("\nsphere     0.00") != std::string::npos);
     CHECK(r.out.find("\nhalf way  -0.50") != std::string::npos);
-    CHECK(r.out.find("\ndone      -1.00  under 1/100  under 1/100    1.00\n") != std::string::npos);
-    CHECK(r.out.find("\nhalf way  -0.50  1/11.2       1/26.8         0.95\n") != std::string::npos);
+    CHECK(r.out.find("\ndone      -1.00          0.00  under 1/100  under 1/100    1.00\n") !=
+          std::string::npos);
+    CHECK(r.out.find("\nhalf way  -0.50          0.00  1/11.2       1/26.8         0.95\n") !=
+          std::string::npos);
 }
 
 TEST_CASE("readings that cannot be reduced") {
@@ -77,4 +79,16 @@ TEST_CASE("a reduction as JSON") {
           std::string::npos);
     CHECK(r.out.find("\"zonesOut\": [\n    5.0\n  ]") != std::string::npos);
     CHECK(r.out.find("\"advice\": \"undercorrected") != std::string::npos);
+}
+
+TEST_CASE("a night whose readings wander") {
+    auto mirror = cli_test::scratch("reduce7.ini", cli_test::six_inch);
+    auto sheet =
+        cli_test::scratch("reduce7.csv", "zone,rough\n1,0\n2,0.55\n3,0.25\n4,1.20\n5,0.70\n");
+    auto r = run({"reduce", mirror, sheet});
+    CHECK(r.out.find("conic -0.83 give or take 0.47;") != std::string::npos);
+    // no advice to deepen the centre on readings like these
+    CHECK(
+        r.out.ends_with("the readings scatter too much to judge the conic by: read each zone "
+                        "three times or more\n"));
 }

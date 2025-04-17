@@ -41,10 +41,12 @@ void one(const Project& p, const foucault::Session& s, std::ostream& out) {
     }
     out << t.str();
     char buf[240];
+    std::string give =
+        r.conic_error >= 0.005 ? " give or take " + text::fixed(r.conic_error, 2) : "";
     std::snprintf(buf, sizeof buf,
-                  "conic %s; wavefront %s wave peak to valley, %s rms, Strehl %s at %.0f nm\n",
-                  text::fixed(r.conic, 2).c_str(), waves(r.pv).c_str(), waves(r.rms).c_str(),
-                  text::fixed(r.strehl, 2).c_str(), p.wavelength);
+                  "conic %s%s; wavefront %s wave peak to valley, %s rms, Strehl %s at %.0f nm\n",
+                  text::fixed(r.conic, 2).c_str(), give.c_str(), waves(r.pv).c_str(),
+                  waves(r.rms).c_str(), text::fixed(r.strehl, 2).c_str(), p.wavelength);
     out << buf;
     std::snprintf(buf, sizeof buf, "Rayleigh's quarter wave %s, Marechal's fourteenth %s\n",
                   v.rayleigh ? "met" : "not met", v.marechal ? "met" : "not met");
@@ -68,12 +70,12 @@ int reduce_command(Args& args, Streams& io) {
         sheet = read_file(words[1]);
         auto sessions = foucault::parse_readings(sheet, static_cast<int>(p.zones.size()));
         if (all) {
-            text::Table t({"session", "conic", "pv", "rms", "strehl"});
+            text::Table t({"session", "conic", "give or take", "pv", "rms", "strehl"});
             bool done = false;
             for (const auto& s : sessions) {
                 auto r = foucault::reduce(p.mirror, p.zones, s.zeroed(), p.source, p.wavelength);
-                t.row({s.label, text::fixed(r.conic, 2), waves(r.pv), waves(r.rms),
-                       text::fixed(r.strehl, 2)});
+                t.row({s.label, text::fixed(r.conic, 2), text::fixed(r.conic_error, 2), waves(r.pv),
+                       waves(r.rms), text::fixed(r.strehl, 2)});
                 Verdict v = judge(p.mirror, r, p.source);
                 done = v.rayleigh && v.marechal && v.zones_out.empty();
             }
@@ -111,6 +113,7 @@ int reduce_command(Args& args, Streams& io) {
             json::Value d = document("reduction");
             d.put("session", pick->label)
                 .put("conic", r.conic)
+                .put("conicError", r.conic_error)
                 .put("pv", r.pv)
                 .put("rms", r.rms)
                 .put("strehl", r.strehl)

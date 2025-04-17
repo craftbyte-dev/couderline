@@ -62,8 +62,23 @@ Reduction reduce(const Mirror& m, const std::vector<Zone>& zones,
     }
 
     // the conic the readings fit: a moving source reads a - K h^2 / 2R
-    double b = fit(h2, measured, std::vector<double>(h.size(), 1)).second;
+    auto [a, b] = fit(h2, measured, std::vector<double>(h.size(), 1));
     out.conic = -2 * R * b * gain;
+    // and how well: the slope's standard error from the scatter about the line
+    double mean = 0;
+    for (double x : h2) {
+        mean += x;
+    }
+    mean /= static_cast<double>(h2.size());
+    double sxx = 0;
+    double sse = 0;
+    for (std::size_t i = 0; i < h2.size(); ++i) {
+        sxx += (h2[i] - mean) * (h2[i] - mean);
+        double res = measured[i] - a - b * h2[i];
+        sse += res * res;
+    }
+    double se = std::sqrt(sse / static_cast<double>(h2.size() - 2) / sxx);
+    out.conic_error = 2 * R * se * gain;
 
     // the surface: each zone's error of focus is a slope of -delta h / R^2, summed out from the
     // first zone by the trapezoid between zone centres
