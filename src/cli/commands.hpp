@@ -47,6 +47,7 @@ int field_command(Args& args, Streams& io);
 int grind_command(Args& args, Streams& io);
 int mask_command(Args& args, Streams& io);
 int mirror_command(Args& args, Streams& io);
+int profile_command(Args& args, Streams& io);
 int reduce_command(Args& args, Streams& io);
 int ronchi_command(Args& args, Streams& io);
 int sky_command(Args& args, Streams& io);

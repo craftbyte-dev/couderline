@@ -1,9 +1,11 @@
+#include <algorithm>
 #include <cstdio>
 #include <string>
 
 #include "commands.hpp"
 #include "couderline/cli.hpp"
 #include "couderline/error.hpp"
+#include "couderline/profile.hpp"
 #include "couderline/readings.hpp"
 #include "couderline/reduction.hpp"
 #include "couderline/text.hpp"
@@ -128,6 +130,53 @@ int reduce_command(Args& args, Streams& io) {
             one(p, *pick, io.out);
         }
         return v.rayleigh && v.marechal && v.zones_out.empty() ? ok : findings;
+    } catch (const InputError& e) {
+        throw e.from(words[1]);
+    }
+}
+
+int profile_command(Args& args, Streams& io) {
+    auto session = args.option("session");
+    auto out = args.option("out");
+    auto words = args.finish(2, 2);
+    Args mirror_args({words[0]});
+    Project p = load(mirror_args);
+    try {
+        auto sessions =
+            foucault::parse_readings(read_file(words[1]), static_cast<int>(p.zones.size()));
+        const foucault::Session* pick = &sessions.back();
+        if (session) {
+            pick = nullptr;
+            for (const auto& s : sessions) {
+                if (s.label == *session) {
+                    pick = &s;
+                }
+            }
+            if (!pick) {
+                throw UsageError("no session " + *session + " in " + words[1]);
+            }
+        }
+        auto r = foucault::reduce(p.mirror, p.zones, pick->zeroed(), p.source, p.wavelength);
+        // a sixteenth of a wave on the surface, half of what Rayleigh allows it
+        double limit = p.wavelength * 1e-6 / 16;
+        text::Table t({"zone", "middle", "surface nm", ""});
+        auto high = foucault::high_zones(r, limit);
+        for (std::size_t i = 0; i < r.zones.size(); ++i) {
+            bool is_high =
+                std::find(high.begin(), high.end(), static_cast<int>(i + 1)) != high.end();
+            t.row({std::to_string(i + 1), text::fixed(r.zones[i].centre(), 1),
+                   text::fixed(r.surface[i] * 1e6, 0), is_high ? "high: work it" : ""});
+        }
+        io.out << pick->label << ": the surface above the figure wanted, after the best focus\n"
+               << t.str();
+        if (high.empty()) {
+            io.out << "no zone stands high by a sixteenth of a wave\n";
+        }
+        if (out) {
+            save(*out, foucault::profile_svg(r, p.mirror.radius()));
+            io.out << "wrote " << *out << "\n";
+        }
+        return high.empty() ? ok : findings;
     } catch (const InputError& e) {
         throw e.from(words[1]);
     }
