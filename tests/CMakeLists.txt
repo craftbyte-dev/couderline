@@ -40,7 +40,8 @@ add_executable(couderline_tests
   thermal_test.cpp
   tolerance_test.cpp
   tube_test.cpp
-  units_test.cpp)
+  units_test.cpp
+  worksheet_test.cpp)
 target_link_libraries(couderline_tests PRIVATE couderline::cli Catch2::Catch2WithMain)
 target_include_directories(couderline_tests PRIVATE ${PROJECT_SOURCE_DIR}/src/cli)
 couderline_warnings(couderline_tests)

@@ -10,7 +10,7 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 16> commands{{
+constexpr std::array<Command, 17> commands{{
     {"cell", "the cell a mirror wants and where its points go",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--points 3|9|18|27] [--out FILE.svg]",
      "Prints how far the mirror would sag on a ring at its edge, the points it usually wants, and "
@@ -127,6 +127,14 @@ constexpr std::array<Command, 16> commands{{
      "size\n"
      "that lights its field.",
      tube_command},
+    {"worksheet", "a night's test sheet to print, or a blank readings sheet to fill in",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--readings N] [--night LABEL] [--csv]",
+     "Prints a Markdown sheet with each zone's expected reading and tolerance and boxes for "
+     "--readings\n"
+     "readings, three unless given; --csv prints the readings sheet reduce takes, every reading "
+     "left\n"
+     "blank, under the heading --night.",
+     worksheet_command},
     {"zones", "the Couder screen's zones and the readings a perfect mirror gives",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--zones N] [--hole R] [--source "
      "moving|fixed] [--wavelength NM] [--json]",

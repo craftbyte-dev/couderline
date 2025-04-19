@@ -41,7 +41,8 @@ add_library(couderline_core
   src/thermal.cpp
   src/tolerance.cpp
   src/tube.cpp
-  src/units.cpp)
+  src/units.cpp
+  src/worksheet.cpp)
 add_library(couderline::core ALIAS couderline_core)
 configure_file(cmake/templates/version.hpp.in
   ${PROJECT_BINARY_DIR}/generated/couderline/version.hpp @ONLY)

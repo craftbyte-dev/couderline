@@ -10,6 +10,7 @@
 #include "couderline/text.hpp"
 #include "couderline/tolerance.hpp"
 #include "couderline/units.hpp"
+#include "couderline/worksheet.hpp"
 
 namespace cl::cli {
 
@@ -178,6 +179,20 @@ int tolerance_command(Args& args, Streams& io) {
                text::fixed(zone_tolerance(m, h, p.wavelength, p.source), 3)});
     }
     io.out << "each zone's reading may be off by, millimetres:\n" << t.str();
+    return ok;
+}
+
+int worksheet_command(Args& args, Streams& io) {
+    auto readings = args.number("readings");
+    auto night = args.option("night");
+    bool csv = args.flag("csv");
+    Project p = load(args);
+    if (readings && *readings != static_cast<int>(*readings)) {
+        throw UsageError("--readings takes a whole number");
+    }
+    int n = readings ? static_cast<int>(*readings) : 3;
+    io.out << (csv ? blank_readings(p, n, night ? *night : "")
+                   : worksheet(p, n, night ? *night : ""));
     return ok;
 }
 

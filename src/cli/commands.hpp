@@ -54,6 +54,7 @@ int sky_command(Args& args, Streams& io);
 int spherometer_command(Args& args, Streams& io);
 int tolerance_command(Args& args, Streams& io);
 int tube_command(Args& args, Streams& io);
+int worksheet_command(Args& args, Streams& io);
 int zones_command(Args& args, Streams& io);
 
 }  // namespace cl::cli
