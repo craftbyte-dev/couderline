@@ -39,6 +39,7 @@ void save(const std::string& path, const std::string& text);
 /// Changes a project's screen and tester by --zones, --hole, --source and --wavelength.
 void tester_options(Args& args, Project& p);
 
+int cassegrain_command(Args& args, Streams& io);
 int cell_command(Args& args, Streams& io);
 int cool_command(Args& args, Streams& io);
 int diagonal_command(Args& args, Streams& io);

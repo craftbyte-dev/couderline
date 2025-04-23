@@ -10,7 +10,18 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 17> commands{{
+constexpr std::array<Command, 18> commands{{
+    {"cassegrain", "a two mirror Cassegrain laid out from its primary",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) (--system-focal F | --system-ratio N) "
+     "[--back MM] [--kind classical|dall-kirkham|pressman-camichel] [--field MM] [--json]",
+     "Lays out the secondary for the system focal length wanted, the focus --back behind the "
+     "primary,\n"
+     "a tenth of its focal length unless given: the spacing, the secondary's curvature and size, "
+     "the\n"
+     "obstruction and the conics of both mirrors, with the command that gives the primary's "
+     "Foucault\n"
+     "zones. Exits 3 when the secondary blocks more than four tenths of the aperture.",
+     cassegrain_command},
     {"cell", "the cell a mirror wants and where its points go",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--points 3|9|18|27] [--out FILE.svg]",
      "Prints how far the mirror would sag on a ring at its edge, the points it usually wants, and "

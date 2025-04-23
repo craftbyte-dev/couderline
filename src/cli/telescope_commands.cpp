@@ -3,6 +3,7 @@
 #include <string>
 
 #include "commands.hpp"
+#include "couderline/cassegrain.hpp"
 #include "couderline/cell.hpp"
 #include "couderline/cli.hpp"
 #include "couderline/diagonal.hpp"
@@ -151,6 +152,59 @@ int cool_command(Args& args, Streams& io) {
                   text::fixed(c.focus_shift, 3).c_str());
     io.out << buf;
     return ok;
+}
+
+int cassegrain_command(Args& args, Streams& io) {
+    using units::Kind;
+    auto system_focal = args.quantity("system-focal", Kind::length);
+    auto system_ratio = args.number("system-ratio");
+    auto back = args.quantity("back", Kind::length);
+    auto kind = args.option("kind");
+    auto field_ = args.quantity("field", Kind::length);
+    bool as_json = args.flag("json");
+    Project p = load(args);
+    const Mirror& m = p.mirror;
+    if (system_focal.has_value() == system_ratio.has_value()) {
+        throw UsageError("give the --system-focal or the --system-ratio, one of them");
+    }
+    double F = system_focal ? *system_focal : *system_ratio * m.diameter;
+    Cassegrain which = cassegrain_kind(kind ? *kind : "classical");
+    TwoMirror t = cl::cassegrain(m.diameter, m.focal, F, back ? *back : 0.1 * m.focal, which,
+                                 field_ ? *field_ : 0);
+    if (as_json) {
+        json::Value v = document("cassegrain");
+        v.put("kind", kind ? text::lower(*kind) : "classical")
+            .put("magnification", t.magnification)
+            .put("systemFocal", F)
+            .put("spacing", t.spacing)
+            .put("secondaryToFocus", t.to_focus)
+            .put("secondaryCurvature", t.secondary_curvature)
+            .put("secondaryDiameter", t.secondary_diameter)
+            .put("obstruction", t.obstruction)
+            .put("primaryConic", t.primary_conic)
+            .put("secondaryConic", t.secondary_conic);
+        io.out << v.str();
+        return t.obstruction > 0.4 ? findings : ok;
+    }
+    text::Table rows({"", "value"});
+    rows.row({"secondary magnification", text::fixed(t.magnification, 2)});
+    rows.row({"system focal ratio", text::fixed(F / m.diameter, 1)});
+    rows.row({"primary to secondary, mm", text::fixed(t.spacing, 1)});
+    rows.row({"secondary to focus, mm", text::fixed(t.to_focus, 1)});
+    rows.row({"secondary radius of curvature, mm", text::fixed(t.secondary_curvature, 1)});
+    rows.row({"secondary diameter, mm", text::fixed(t.secondary_diameter, 1)});
+    rows.row({"obstruction", text::fixed(t.obstruction, 2)});
+    rows.row({"primary conic", text::fixed(t.primary_conic, 3)});
+    rows.row({"secondary conic", text::fixed(t.secondary_conic, 3)});
+    io.out << rows.str();
+    char buf[200];
+    std::snprintf(buf, sizeof buf,
+                  "test the primary at its centre of curvature against a conic of %s:\n"
+                  "  couderline zones --diameter %smm --focal %smm --conic %s\n",
+                  text::fixed(t.primary_conic, 3).c_str(), text::fixed(m.diameter, 1).c_str(),
+                  text::fixed(m.focal, 1).c_str(), text::fixed(t.primary_conic, 3).c_str());
+    io.out << buf;
+    return t.obstruction > 0.4 ? findings : ok;
 }
 
 }  // namespace cl::cli

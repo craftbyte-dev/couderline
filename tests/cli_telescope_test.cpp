@@ -40,3 +40,39 @@ TEST_CASE("a diagonal for a throw") {
     CHECK(run({"diagonal", "--diameter", "6in", "--focal-ratio", "8", "--throw", "900mm"}).status ==
           cl::cli::failed);
 }
+
+TEST_CASE("a Dall-Kirkham from an eight inch f/3") {
+    auto r = run({"cassegrain", "--diameter", "200mm", "--focal-ratio", "3", "--system-ratio", "12",
+                  "--back", "150mm", "--kind", "dall-kirkham"});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out.find("secondary magnification              4.00") != std::string::npos);
+    CHECK(r.out.find("primary to secondary, mm            450.0") != std::string::npos);
+    CHECK(r.out.find("secondary conic                     0.000") != std::string::npos);
+    CHECK(r.out.find("primary conic                      -0.707") != std::string::npos);
+    CHECK(
+        r.out.ends_with("  couderline zones --diameter 200.0mm --focal 600.0mm --conic -0.707\n"));
+    // the command it gives runs
+    auto zones = run({"zones", "--diameter", "200.0mm", "--focal", "600.0mm", "--conic", "-0.707"});
+    CHECK(zones.status == cl::cli::ok);
+}
+
+TEST_CASE("a Cassegrain asked wrongly") {
+    CHECK(run({"cassegrain", "--diameter", "200mm", "--focal-ratio", "3"}).status ==
+          cl::cli::usage);
+    CHECK(run({"cassegrain", "--diameter", "200mm", "--focal-ratio", "3", "--system-ratio", "12",
+               "--kind", "schmidt"})
+              .status == cl::cli::failed);
+    auto big =
+        run({"cassegrain", "--diameter", "200mm", "--focal-ratio", "4", "--system-ratio", "6.5"});
+    CHECK(big.status == cl::cli::findings);
+}
+
+TEST_CASE("a Cassegrain as JSON, with a field") {
+    auto r = run({"cassegrain", "--diameter", "200mm", "--focal-ratio", "3", "--system-focal",
+                  "2400mm", "--back", "150mm", "--field", "20mm", "--json"});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out.find("\"kind\": \"classical\",\n  \"magnification\": 4.0,") != std::string::npos);
+    // the field's chief rays widen the secondary by 20 mm times 450 over 2400
+    CHECK(r.out.find("\"secondaryDiameter\": 53.75,") != std::string::npos);
+    CHECK(r.out.find("\"secondaryConic\": -2.777777778") != std::string::npos);
+}
