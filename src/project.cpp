@@ -61,7 +61,17 @@ void read_mirror(const ini::Section& s, Project& p) {
 }
 
 void read_screen(const ini::Section& s, Project& p) {
-    s.only({"zones", "hole", "edges"});
+    s.only({"zones", "hole", "edges", "read at"});
+    foucault::ReadAt at = foucault::ReadAt::middle;
+    if (s.has("read at")) {
+        std::string v = text::lower(s.get("read at"));
+        if (v == "area") {
+            at = foucault::ReadAt::area;
+        } else if (v != "middle") {
+            throw InputError("read at: \"" + s.get("read at") + "\" is not middle or area",
+                             s.line("read at"));
+        }
+    }
     try {
         if (s.has("edges")) {
             if (s.has("zones") || s.has("hole")) {
@@ -84,7 +94,7 @@ void read_screen(const ini::Section& s, Project& p) {
                         "the mirror's edge",
                         s.line("edges"));
                 }
-                p.zones.push_back({edges[i - 1], edges[i]});
+                p.zones.push_back({edges[i - 1], edges[i], at});
             }
             return;
         }
@@ -93,7 +103,7 @@ void read_screen(const ini::Section& s, Project& p) {
             throw InputError("zones: a whole number", s.line("zones"));
         }
         double hole = s.has("hole") ? quantity(s, "hole", Kind::length) : 0;
-        p.zones = foucault::screen(p.mirror, static_cast<int>(zones), hole);
+        p.zones = foucault::screen(p.mirror, static_cast<int>(zones), hole, at);
     } catch (const DesignError& e) {
         throw InputError(e.what(), s.line());
     }

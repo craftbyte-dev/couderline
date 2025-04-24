@@ -34,3 +34,13 @@ TEST_CASE("zones asked for wrongly") {
     CHECK(run({"zones", path, "--source", "laser"}).status == cl::cli::usage);
     CHECK(run({"zones", path, "--wavelength", "50"}).status == cl::cli::usage);
 }
+
+TEST_CASE("zones read at their area") {
+    auto mid = run({"zones", "--diameter", "6in", "--focal-ratio", "8", "--zones", "4"});
+    auto area = run(
+        {"zones", "--diameter", "6in", "--focal-ratio", "8", "--zones", "4", "--read-at", "area"});
+    CHECK(area.status == cl::cli::ok);
+    CHECK(area.out != mid.out);
+    CHECK(run({"zones", "--diameter", "6in", "--focal-ratio", "8", "--read-at", "edge"}).status ==
+          cl::cli::usage);
+}

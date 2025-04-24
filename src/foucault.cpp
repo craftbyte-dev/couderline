@@ -6,7 +6,14 @@
 
 namespace cl::foucault {
 
-std::vector<Zone> screen(const Mirror& m, int count, double hole) {
+double Zone::centre() const {
+    if (at == ReadAt::area) {
+        return std::sqrt((inner * inner + outer * outer) / 2);
+    }
+    return (inner + outer) / 2;
+}
+
+std::vector<Zone> screen(const Mirror& m, int count, double hole, ReadAt at) {
     m.check();
     if (count < 2 || count > 20) {
         throw DesignError("a Couder screen has two to twenty zones");
@@ -21,7 +28,7 @@ std::vector<Zone> screen(const Mirror& m, int count, double hole) {
     double inner = hole;
     for (int k = 1; k <= count; ++k) {
         double outer = k == count ? edge : std::sqrt(a0 + step * k);
-        out.push_back({inner, outer});
+        out.push_back({inner, outer, at});
         inner = outer;
     }
     return out;

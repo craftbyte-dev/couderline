@@ -99,3 +99,12 @@ TEST_CASE("a file that cannot be read names itself") {
         CHECK(std::string(e.what()) == "no/such/mirror.ini: cannot read the file");
     }
 }
+
+TEST_CASE("a screen read where it halves each zone's area") {
+    cl::Project p = cl::parse_project(
+        "[mirror]\ndiameter = 150\nfocal = 1200\n[screen]\nzones = 4\nread at = area\n");
+    CHECK(p.zones.front().at == cl::foucault::ReadAt::area);
+    CHECK_THROWS_AS(
+        cl::parse_project("[mirror]\ndiameter = 150\nfocal = 1200\n[screen]\nread at = edge\n"),
+        cl::InputError);
+}

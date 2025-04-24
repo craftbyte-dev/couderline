@@ -1,5 +1,7 @@
 #include "couderline/foucault.hpp"
 
+#include <cmath>
+
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
@@ -79,4 +81,21 @@ TEST_CASE("screens and zones that cannot be") {
     CHECK_THROWS_AS(fc::screen(six(), 4, 75), cl::DesignError);
     CHECK_THROWS_AS(fc::reading(six(), 80), cl::DesignError);
     CHECK_THROWS_AS(fc::reading(six(), -1), cl::DesignError);
+}
+
+TEST_CASE("a zone read where it halves its area") {
+    auto mid = fc::screen(six(), 4);
+    auto area = fc::screen(six(), 4, 0, fc::ReadAt::area);
+    for (std::size_t i = 0; i < mid.size(); ++i) {
+        const auto& z = area[i];
+        CHECK_THAT(z.centre(),
+                   WithinRel(std::sqrt((z.inner * z.inner + z.outer * z.outer) / 2), 1e-12));
+        // it stands a little out from the middle
+        CHECK(z.centre() > mid[i].centre());
+    }
+    // the first zone moves out most, so from it the readings span less: 19.1 mm becomes 26.9 mm
+    // at the centre, and the edge zone barely moves
+    CHECK_THAT(area.front().centre(), WithinAbs(38.1 / std::sqrt(2.0), 1e-9));
+    auto r = cl::foucault::readings(six(), area);
+    CHECK(r.back() < cl::foucault::readings(six(), mid).back());
 }

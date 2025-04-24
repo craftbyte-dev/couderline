@@ -21,12 +21,24 @@ void tester_options(Args& args, Project& p) {
     auto hole = args.quantity("hole", units::Kind::length);
     auto source = args.option("source");
     auto wavelength = args.quantity("wavelength", units::Kind::wavelength);
+    auto read_at = args.option("read-at");
+    foucault::ReadAt at = p.zones.empty() ? foucault::ReadAt::middle : p.zones.front().at;
+    if (read_at) {
+        std::string v = text::lower(*read_at);
+        if (v != "middle" && v != "area") {
+            throw UsageError("--read-at is middle or area");
+        }
+        at = v == "area" ? foucault::ReadAt::area : foucault::ReadAt::middle;
+        for (auto& z : p.zones) {
+            z.at = at;
+        }
+    }
     if (zones || hole) {
         if (zones && (*zones != static_cast<int>(*zones))) {
             throw UsageError("--zones takes a whole number");
         }
         int n = zones ? static_cast<int>(*zones) : static_cast<int>(p.zones.size());
-        p.zones = foucault::screen(p.mirror, n, hole ? *hole : 0);
+        p.zones = foucault::screen(p.mirror, n, hole ? *hole : 0, at);
     }
     if (source) {
         std::string s = text::lower(*source);
@@ -51,6 +63,7 @@ int zones_command(Args& args, Streams& io) {
     auto hole = args.option("hole");
     auto source = args.option("source");
     auto wavelength = args.option("wavelength");
+    auto read_at = args.option("read-at");
     std::vector<std::string> rest;
     if (zones)
         rest.insert(rest.end(), {"--zones", *zones});
@@ -60,6 +73,8 @@ int zones_command(Args& args, Streams& io) {
         rest.insert(rest.end(), {"--source", *source});
     if (wavelength)
         rest.insert(rest.end(), {"--wavelength", *wavelength});
+    if (read_at)
+        rest.insert(rest.end(), {"--read-at", *read_at});
     Project p = load(args);
     Args tester(rest);
     tester_options(tester, p);

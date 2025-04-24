@@ -122,3 +122,17 @@ TEST_CASE("a fixed source fixes the conic as well as a moving one") {
     CHECK_THAT(b.conic, WithinAbs(a.conic, 1e-9));
     CHECK_THAT(b.conic_error, WithinRel(a.conic_error, 1e-9));
 }
+
+TEST_CASE("readings reduced where they were read") {
+    cl::Mirror m = six();
+    auto area = fc::screen(m, 6, 0, fc::ReadAt::area);
+    auto r = fc::reduce(m, area, fc::readings(m, area));
+    CHECK_THAT(r.conic, WithinAbs(-1, 1e-9));
+    CHECK_THAT(r.pv, WithinAbs(0, 1e-9));
+    // the same readings reduced at the middles span too little for them, and the paraboloid looks
+    // a little undercorrected
+    auto mid = fc::screen(m, 6);
+    auto wrong = fc::reduce(m, mid, fc::readings(m, area));
+    CHECK(wrong.conic > -1);
+    CHECK(wrong.conic < -0.9);
+}
