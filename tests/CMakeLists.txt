@@ -35,6 +35,7 @@ add_executable(couderline_tests
   project_test.cpp
   readings_test.cpp
   reduction_test.cpp
+  report_test.cpp
   ronchi_test.cpp
   spherometer_test.cpp
   text_test.cpp

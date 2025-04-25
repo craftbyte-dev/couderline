@@ -4,6 +4,7 @@
 #include "commands.hpp"
 #include "couderline/cli.hpp"
 #include "couderline/mirror.hpp"
+#include "couderline/report.hpp"
 #include "couderline/text.hpp"
 #include "couderline/tolerance.hpp"
 #include "couderline/units.hpp"
@@ -62,6 +63,20 @@ int mirror_command(Args& args, Streams& io) {
                       text::fixed(m.conic, 2).c_str());
         out << buf;
     }
+    return ok;
+}
+
+int design_command(Args& args, Streams& io) {
+    auto out = args.option("out");
+    Project p = load(args);
+    std::string text_ = report(p);
+    if (!out) {
+        io.out << text_;
+        return ok;
+    }
+    save(*out, text_);
+    io.out << "wrote " << *out << ": the design of " << (p.name.empty() ? "the mirror" : p.name)
+           << "\n";
     return ok;
 }
 

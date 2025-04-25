@@ -42,6 +42,7 @@ void tester_options(Args& args, Project& p);
 int cassegrain_command(Args& args, Streams& io);
 int cell_command(Args& args, Streams& io);
 int cool_command(Args& args, Streams& io);
+int design_command(Args& args, Streams& io);
 int diagonal_command(Args& args, Streams& io);
 int eyepiece_command(Args& args, Streams& io);
 int field_command(Args& args, Streams& io);

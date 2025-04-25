@@ -10,7 +10,7 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 18> commands{{
+constexpr std::array<Command, 19> commands{{
     {"cassegrain", "a two mirror Cassegrain laid out from its primary",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) (--system-focal F | --system-ratio N) "
      "[--back MM] [--kind classical|dall-kirkham|pressman-camichel] [--field MM] [--json]",
@@ -37,6 +37,13 @@ constexpr std::array<Command, 18> commands{{
      "meanwhile.\n"
      "Differences of temperature take C, K or F.",
      cool_command},
+    {"design", "the whole telescope in one Markdown report",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--out FILE.md]",
+     "Writes everything the other commands work out, for the mirror and the telescope around it: "
+     "the\n"
+     "grinding, the screen and its tolerances, the tube and diagonal, the cell and cooling, the\n"
+     "eyepieces and what it will show.",
+     design_command},
     {"diagonal", "the diagonal that lights a field fully",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) --throw MM [--field MM]",
      "Sizes the diagonal for a --throw from its centre to the focus and a --field to light fully "
