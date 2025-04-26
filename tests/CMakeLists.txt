@@ -12,6 +12,7 @@ include(Catch)
 add_executable(couderline_tests
   cassegrain_test.cpp
   cell_test.cpp
+  check_test.cpp
   cli_cell_test.cpp
   cli_observing_test.cpp
   cli_reduce_test.cpp

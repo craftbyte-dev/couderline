@@ -10,7 +10,7 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 19> commands{{
+constexpr std::array<Command, 20> commands{{
     {"cassegrain", "a two mirror Cassegrain laid out from its primary",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) (--system-focal F | --system-ratio N) "
      "[--back MM] [--kind classical|dall-kirkham|pressman-camichel] [--field MM] [--json]",
@@ -28,6 +28,16 @@ constexpr std::array<Command, 19> commands{{
      "where\n"
      "they go; --points asks for another count and --out draws them under the mirror's outline.",
      cell_command},
+    {"check", "what a mirror maker would query in a design",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--strict]",
+     "Prints warnings, worth changing before the glass is cut, and notes, worth knowing: a mirror "
+     "too\n"
+     "fast to test easily, a blank too thin for its cell, zones too few or too narrow, a diagonal "
+     "too\n"
+     "small or one that blocks too much, a long cooling time. Exits 3 on a warning, and on a note "
+     "too\n"
+     "with --strict.",
+     check_command},
     {"cool", "how long a mirror takes to settle to the night air",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) --warmer KELVIN [--within KELVIN] "
      "[--fan]",

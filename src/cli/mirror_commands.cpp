@@ -2,6 +2,7 @@
 #include <string>
 
 #include "commands.hpp"
+#include "couderline/check.hpp"
 #include "couderline/cli.hpp"
 #include "couderline/mirror.hpp"
 #include "couderline/report.hpp"
@@ -78,6 +79,25 @@ int design_command(Args& args, Streams& io) {
     io.out << "wrote " << *out << ": the design of " << (p.name.empty() ? "the mirror" : p.name)
            << "\n";
     return ok;
+}
+
+int check_command(Args& args, Streams& io) {
+    bool strict = args.flag("strict");
+    Project p = load(args);
+    auto found = check(p);
+    if (found.empty()) {
+        io.out << "nothing to query\n";
+        return ok;
+    }
+    int code = ok;
+    for (const Finding& f : found) {
+        bool warn = f.level == Finding::Level::warning;
+        io.out << (warn ? "warning: " : "note: ") << f.what << "\n";
+        if (warn || strict) {
+            code = findings;
+        }
+    }
+    return code;
 }
 
 }  // namespace cl::cli
