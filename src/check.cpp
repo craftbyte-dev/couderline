@@ -67,24 +67,28 @@ std::vector<Finding> check(const Project& p) {
                                          edge)});
         }
     }
-    Tube t = layout(m, p.tube);
-    if (p.diagonal) {
-        Diagonal least = size_diagonal(m, t.throw_, 0);
-        if (*p.diagonal < least.minor) {
-            out.push_back(
-                {L::warning, f("a %.0f mm diagonal is smaller than the %.1f mm cone it must "
-                               "catch at the focus",
-                               *p.diagonal, least.minor)});
-        } else if (lit_field(m, t.throw_, *p.diagonal) < 5) {
-            out.push_back({L::note, f("a %.0f mm diagonal lights only %.1f mm of the field fully",
-                                      *p.diagonal, lit_field(m, t.throw_, *p.diagonal))});
+    // a Cassegrain's secondary is laid out by its own command; only a Newtonian has a diagonal
+    if (p.telescope == Project::Telescope::newtonian) {
+        Tube t = layout(m, p.tube);
+        if (p.diagonal) {
+            Diagonal least = size_diagonal(m, t.throw_, 0);
+            if (*p.diagonal < least.minor) {
+                out.push_back(
+                    {L::warning, f("a %.0f mm diagonal is smaller than the %.1f mm cone it must "
+                                   "catch at the focus",
+                                   *p.diagonal, least.minor)});
+            } else if (lit_field(m, t.throw_, *p.diagonal) < 5) {
+                out.push_back(
+                    {L::note, f("a %.0f mm diagonal lights only %.1f mm of the field fully",
+                                *p.diagonal, lit_field(m, t.throw_, *p.diagonal))});
+            }
         }
-    }
-    double obstructed = (p.diagonal ? *p.diagonal : t.diagonal.minor) / m.diameter;
-    if (obstructed > 0.3) {
-        out.push_back({L::warning, f("the diagonal blocks %.0f%% of the aperture, which costs "
-                                     "contrast; a lower focuser or a smaller lit field",
-                                     obstructed * 100)});
+        double obstructed = (p.diagonal ? *p.diagonal : t.diagonal.minor) / m.diameter;
+        if (obstructed > 0.3) {
+            out.push_back({L::warning, f("the diagonal blocks %.0f%% of the aperture, which costs "
+                                         "contrast; a lower focuser or a smaller lit field",
+                                         obstructed * 100)});
+        }
     }
     Cooling c = cooling(m, 10);
     if (c.minutes > 60) {

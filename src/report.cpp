@@ -64,15 +64,23 @@ std::string report(const Project& p) {
     out += std::string("\nReadings from zone 1, the source ") +
            (p.source == foucault::Source::moving ? "moving with the knife" : "fixed") + ".\n\n";
 
-    Tube t = layout(m, p.tube);
-    out += "## The tube\n\n";
-    out += f("A tube %.1f mm inside and %.1f mm long. ", t.inside, t.length);
-    out += f("The diagonal's centre stands %.1f mm from the mirror and %.1f mm from the focus.\n",
-             t.mirror_to_diagonal, t.throw_);
-    out += f("A %.0f mm diagonal lights %.1f mm fully, set %.1f mm off the axis; ",
-             t.diagonal.minor, t.diagonal.field, t.diagonal.offset);
-    out += f("it blocks %.0f%% of the aperture.\n\n", obstruction(m, t.diagonal) * 100);
-
+    double o = 0;
+    if (p.telescope == Project::Telescope::newtonian) {
+        Tube t = layout(m, p.tube);
+        out += "## The tube\n\n";
+        out += f("A tube %.1f mm inside and %.1f mm long. ", t.inside, t.length);
+        out +=
+            f("The diagonal's centre stands %.1f mm from the mirror and %.1f mm from the focus.\n",
+              t.mirror_to_diagonal, t.throw_);
+        out += f("A %.0f mm diagonal lights %.1f mm fully, set %.1f mm off the axis; ",
+                 t.diagonal.minor, t.diagonal.field, t.diagonal.offset);
+        out += f("it blocks %.0f%% of the aperture.\n\n", obstruction(m, t.diagonal) * 100);
+        o = obstruction(m, t.diagonal);
+    } else {
+        out +=
+            "## The secondary\n\nA Cassegrain primary: lay out its secondary with the cassegrain "
+            "command.\n\n";
+    }
     Cell c = cell_for(m);
     out += "## The cell and cooling\n\n" + c.reason + ".\n";
     Cooling cool = cooling(m, 10);
@@ -85,7 +93,6 @@ std::string report(const Project& p) {
         View v = view(m, Eyepiece{e});
         out += f("| %.0f mm | %.0f | %.1f mm |\n", e, v.magnification, v.exit_pupil);
     }
-    double o = obstruction(m, t.diagonal);
     Performance s = performance(m, o, p.wavelength);
     const Coating& al = coating("aluminium");
     out += f("\nIt splits doubles to %.2f seconds of arc, shows stars to magnitude %.1f", s.dawes,

@@ -108,3 +108,12 @@ TEST_CASE("a screen read where it halves each zone's area") {
         cl::parse_project("[mirror]\ndiameter = 150\nfocal = 1200\n[screen]\nread at = edge\n"),
         cl::InputError);
 }
+
+TEST_CASE("what a mirror is for") {
+    CHECK(cl::parse_project("[mirror]\ndiameter = 150\nfocal = 1200\n").telescope ==
+          cl::Project::Telescope::newtonian);
+    CHECK(cl::parse_project("[mirror]\ndiameter = 150\nfocal = 600\ntelescope = Cassegrain\n")
+              .telescope == cl::Project::Telescope::cassegrain);
+    CHECK(message("[mirror]\ndiameter = 150\nfocal = 1200\ntelescope = refractor\n") ==
+          "line 4: telescope: \"refractor\" is not newtonian or cassegrain");
+}

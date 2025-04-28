@@ -16,6 +16,10 @@ namespace cl {
 struct Project {
     std::string name;
     Mirror mirror;
+    /// What the mirror is for: a Newtonian's primary, with a diagonal and a tube to lay out, or a
+    /// Cassegrain's, whose secondary is laid out by the cassegrain command instead.
+    enum class Telescope { newtonian, cassegrain };
+    Telescope telescope = Telescope::newtonian;
     std::vector<foucault::Zone> zones;
     foucault::Source source = foucault::Source::moving;
     /// The wavelength errors are counted in, nanometres.

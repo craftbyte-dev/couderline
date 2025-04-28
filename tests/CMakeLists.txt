@@ -23,6 +23,7 @@ add_executable(couderline_tests
   cli_tolerance_test.cpp
   coating_test.cpp
   diagonal_test.cpp
+  examples_test.cpp
   eyepiece_test.cpp
   field_test.cpp
   foucault_test.cpp
@@ -47,6 +48,8 @@ add_executable(couderline_tests
   worksheet_test.cpp)
 target_link_libraries(couderline_tests PRIVATE couderline::cli Catch2::Catch2WithMain)
 target_include_directories(couderline_tests PRIVATE ${PROJECT_SOURCE_DIR}/src/cli)
+target_compile_definitions(couderline_tests PRIVATE
+  COUDERLINE_EXAMPLES="${PROJECT_SOURCE_DIR}/examples")
 couderline_warnings(couderline_tests)
 couderline_coverage(couderline_tests)
 couderline_sanitize(couderline_tests)

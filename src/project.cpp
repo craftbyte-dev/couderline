@@ -30,7 +30,21 @@ double plain(const ini::Section& s, const std::string& key) {
 }
 
 void read_mirror(const ini::Section& s, Project& p) {
-    s.only({"name", "diameter", "focal", "focal ratio", "conic", "thickness", "glass"});
+    s.only(
+        {"name", "diameter", "focal", "focal ratio", "conic", "thickness", "glass", "telescope"});
+    if (s.has("telescope")) {
+        std::string t = text::lower(s.get("telescope"));
+        if (t == "newtonian") {
+            p.telescope = Project::Telescope::newtonian;
+        } else if (t == "cassegrain") {
+            p.telescope = Project::Telescope::cassegrain;
+        } else {
+            throw InputError("telescope: \"" + s.get("telescope") +
+                                 "\" is not newtonian or "
+                                 "cassegrain",
+                             s.line("telescope"));
+        }
+    }
     if (!s.has("diameter")) {
         throw InputError("[mirror] needs a diameter", s.line());
     }
