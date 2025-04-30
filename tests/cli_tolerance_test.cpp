@@ -34,3 +34,13 @@ TEST_CASE("a ronchigram to compare with the glass") {
     CHECK(run({"ronchi", mirror, "--offset", "6mm", "--pixels", "40.5"}).status == cl::cli::usage);
     CHECK(run({"ronchi", mirror, "--offset", "6mm", "--lpi", "0"}).status == cl::cli::failed);
 }
+
+TEST_CASE("tolerances and worksheets take the screen and tester options") {
+    auto mirror = cli_test::scratch("tol3.ini", cli_test::six_inch);
+    auto seven = run({"tolerance", mirror, "--zones", "7", "--source", "fixed"});
+    CHECK(seven.status == cl::cli::ok);
+    CHECK(seven.out.find("\n   7 ") != std::string::npos);
+    auto sheet = run({"worksheet", mirror, "--zones", "4", "--csv", "--readings", "1"});
+    CHECK(sheet.out == "zone,night\n1,\n2,\n3,\n4,\n");
+    CHECK(run({"tolerance", mirror, "--zones", "2.5"}).status == cl::cli::usage);
+}

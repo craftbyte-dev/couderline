@@ -7,6 +7,7 @@
 #include "args.hpp"
 #include "couderline/json.hpp"
 #include "couderline/project.hpp"
+#include "couderline/readings.hpp"
 
 namespace cl::cli {
 
@@ -36,8 +37,19 @@ json::Value document(const std::string& kind);
 /// Writes a file as given, an InputError naming it if it cannot be written.
 void save(const std::string& path, const std::string& text);
 
-/// Changes a project's screen and tester by --zones, --hole, --source and --wavelength.
+/// Changes a project's screen and tester by --zones, --hole, --source, --wavelength and
+/// --read-at.
 void tester_options(Args& args, Project& p);
+
+/// The mirror a command works on, with its screen and tester changed by the options above. The
+/// tester's options are taken as written and applied once the mirror is known, so their checks
+/// see what was given.
+Project load_tested(Args& args);
+
+/// A night from a sheet of readings: the one labelled `label`, or the last when none is named.
+const foucault::Session& pick_session(const std::vector<foucault::Session>& sessions,
+                                      const std::optional<std::string>& label,
+                                      const std::string& sheet);
 
 int cassegrain_command(Args& args, Streams& io);
 int cell_command(Args& args, Streams& io);

@@ -144,7 +144,8 @@ constexpr std::array<Command, 20> commands{{
      "--radius or --focal wanted, prints the reading to grind to.",
      spherometer_command},
     {"tolerance", "how close to its figure a mirror must be",
-     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--wavelength NM]",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--zones N] [--hole R] "
+     "[--source moving|fixed] [--wavelength NM] [--read-at middle|area]",
      "Prints how far a sphere is from the paraboloid, the range of conics Rayleigh's quarter wave\n"
      "allows, whether a sphere will do, and each zone's tolerance on its Foucault reading.",
      tolerance_command},
@@ -156,7 +157,8 @@ constexpr std::array<Command, 20> commands{{
      "that lights its field.",
      tube_command},
     {"worksheet", "a night's test sheet to print, or a blank readings sheet to fill in",
-     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--readings N] [--night LABEL] [--csv]",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--readings N] [--night LABEL] [--csv] "
+     "[--zones N] [--hole R] [--source moving|fixed]",
      "Prints a Markdown sheet with each zone's expected reading and tolerance and boxes for "
      "--readings\n"
      "readings, three unless given; --csv prints the readings sheet reduce takes, every reading "

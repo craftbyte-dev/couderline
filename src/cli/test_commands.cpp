@@ -55,30 +55,23 @@ void tester_options(Args& args, Project& p) {
     }
 }
 
-int zones_command(Args& args, Streams& io) {
-    bool as_json = args.flag("json");
-    // the tester's options are taken as written and put back once the mirror is known, so their
-    // checks see what was given
-    auto zones = args.option("zones");
-    auto hole = args.option("hole");
-    auto source = args.option("source");
-    auto wavelength = args.option("wavelength");
-    auto read_at = args.option("read-at");
+Project load_tested(Args& args) {
     std::vector<std::string> rest;
-    if (zones)
-        rest.insert(rest.end(), {"--zones", *zones});
-    if (hole)
-        rest.insert(rest.end(), {"--hole", *hole});
-    if (source)
-        rest.insert(rest.end(), {"--source", *source});
-    if (wavelength)
-        rest.insert(rest.end(), {"--wavelength", *wavelength});
-    if (read_at)
-        rest.insert(rest.end(), {"--read-at", *read_at});
+    for (const char* name : {"zones", "hole", "source", "wavelength", "read-at"}) {
+        if (auto v = args.option(name)) {
+            rest.insert(rest.end(), {std::string("--") + name, *v});
+        }
+    }
     Project p = load(args);
     Args tester(rest);
     tester_options(tester, p);
     tester.finish(0, 0);
+    return p;
+}
+
+int zones_command(Args& args, Streams& io) {
+    bool as_json = args.flag("json");
+    Project p = load_tested(args);
 
     auto readings = foucault::readings(p.mirror, p.zones, p.source);
     if (as_json) {
@@ -116,17 +109,7 @@ int zones_command(Args& args, Streams& io) {
 int mask_command(Args& args, Streams& io) {
     auto out = args.option("out");
     auto spread = args.number("spread");
-    auto zones = args.option("zones");
-    auto hole = args.option("hole");
-    std::vector<std::string> rest;
-    if (zones)
-        rest.insert(rest.end(), {"--zones", *zones});
-    if (hole)
-        rest.insert(rest.end(), {"--hole", *hole});
-    Project p = load(args);
-    Args tester(rest);
-    tester_options(tester, p);
-    tester.finish(0, 0);
+    Project p = load_tested(args);
     std::string title = p.name.empty() ? "Couder screen" : "Couder screen for " + p.name;
     std::string svg = mask_svg(p.mirror, p.zones, spread ? *spread : 12, title);
     if (!out) {
@@ -170,11 +153,7 @@ int ronchi_command(Args& args, Streams& io) {
 }
 
 int tolerance_command(Args& args, Streams& io) {
-    auto wavelength = args.quantity("wavelength", units::Kind::wavelength);
-    Project p = load(args);
-    if (wavelength) {
-        p.wavelength = *wavelength;
-    }
+    Project p = load_tested(args);
     const Mirror& m = p.mirror;
     char buf[240];
     std::snprintf(buf, sizeof buf,
@@ -201,7 +180,7 @@ int worksheet_command(Args& args, Streams& io) {
     auto readings = args.number("readings");
     auto night = args.option("night");
     bool csv = args.flag("csv");
-    Project p = load(args);
+    Project p = load_tested(args);
     if (readings && *readings != static_cast<int>(*readings)) {
         throw UsageError("--readings takes a whole number");
     }

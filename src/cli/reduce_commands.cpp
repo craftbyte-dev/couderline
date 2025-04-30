@@ -57,6 +57,20 @@ void one(const Project& p, const foucault::Session& s, std::ostream& out) {
 
 }  // namespace
 
+const foucault::Session& pick_session(const std::vector<foucault::Session>& sessions,
+                                      const std::optional<std::string>& label,
+                                      const std::string& sheet) {
+    if (!label) {
+        return sessions.back();
+    }
+    for (const auto& s : sessions) {
+        if (s.label == *label) {
+            return s;
+        }
+    }
+    throw UsageError("no session " + *label + " in " + sheet);
+}
+
 int reduce_command(Args& args, Streams& io) {
     auto session = args.option("session");
     bool all = args.flag("all");
@@ -84,18 +98,7 @@ int reduce_command(Args& args, Streams& io) {
             io.out << t.str();
             return done ? ok : findings;
         }
-        const foucault::Session* pick = &sessions.back();
-        if (session) {
-            pick = nullptr;
-            for (const auto& s : sessions) {
-                if (s.label == *session) {
-                    pick = &s;
-                }
-            }
-            if (!pick) {
-                throw UsageError("no session " + *session + " in " + words[1]);
-            }
-        }
+        const foucault::Session* pick = &pick_session(sessions, session, words[1]);
         auto r = foucault::reduce(p.mirror, p.zones, pick->zeroed(), p.source, p.wavelength);
         Verdict v = judge(p.mirror, r, p.source);
         if (as_json) {
@@ -144,18 +147,7 @@ int profile_command(Args& args, Streams& io) {
     try {
         auto sessions =
             foucault::parse_readings(read_file(words[1]), static_cast<int>(p.zones.size()));
-        const foucault::Session* pick = &sessions.back();
-        if (session) {
-            pick = nullptr;
-            for (const auto& s : sessions) {
-                if (s.label == *session) {
-                    pick = &s;
-                }
-            }
-            if (!pick) {
-                throw UsageError("no session " + *session + " in " + words[1]);
-            }
-        }
+        const foucault::Session* pick = &pick_session(sessions, session, words[1]);
         auto r = foucault::reduce(p.mirror, p.zones, pick->zeroed(), p.source, p.wavelength);
         // a sixteenth of a wave on the surface, half of what Rayleigh allows it
         double limit = p.wavelength * 1e-6 / 16;
