@@ -1,0 +1,104 @@
+#include <fstream>
+#include <regex>
+#include <set>
+#include <sstream>
+#include <string>
+
+#include <catch2/catch_test_macros.hpp>
+
+#include "cli_support.hpp"
+#include "couderline/project.hpp"
+#include "couderline/readings.hpp"
+
+namespace {
+
+std::string readme() {
+    std::ifstream in(std::string(COUDERLINE_EXAMPLES) + "/../README.md", std::ios::binary);
+    std::ostringstream s;
+    s << in.rdbuf();
+    return s.str();
+}
+
+/// The first block fenced as `fence`, without its fences.
+std::string block(const std::string& text, const std::string& fence) {
+    auto at = text.find("```" + fence + "\n");
+    REQUIRE(at != std::string::npos);
+    at += 4 + fence.size();
+    return text.substr(at, text.find("```", at) - at);
+}
+
+}  // namespace
+
+TEST_CASE("the README's mirror file reads") {
+    cl::Project p = cl::parse_project(block(readme(), "ini"));
+    CHECK(p.name == "Garden six");
+    CHECK(p.zones.size() == 6);
+    CHECK(p.diagonal.has_value());
+}
+
+TEST_CASE("the README's readings sheet reads") {
+    std::string text = readme();
+    auto at = text.find("```\nzone,");
+    REQUIRE(at != std::string::npos);
+    std::string sheet = text.substr(at + 4, text.find("```", at + 4) - at - 4);
+    auto nights = cl::foucault::parse_readings(sheet, 6);
+    CHECK(nights.size() == 2);
+    CHECK(nights[1].label == "2025-04-20");
+    CHECK(nights[0].count.front() == 2);
+}
+
+TEST_CASE("the README's commands are the program's") {
+    std::string text = readme();
+    std::set<std::string> listed;
+    std::regex row("\\n\\| `([a-z]+)` \\|");
+    for (auto it = std::sregex_iterator(text.begin(), text.end(), row);
+         it != std::sregex_iterator(); ++it) {
+        listed.insert((*it)[1]);
+    }
+    std::set<std::string> have;
+    std::istringstream help(cli_test::run({"help"}).out);
+    std::string line;
+    while (std::getline(help, line)) {
+        if (line.starts_with("  ")) {
+            have.insert(line.substr(2, line.find(' ', 2) - 2));
+        }
+    }
+    CHECK(listed == have);
+}
+
+TEST_CASE("the README's example is what the program prints") {
+    std::string text = readme();
+    std::string shown = block(text, "");
+    REQUIRE(shown.starts_with("$ couderline reduce examples/garden-six/mirror.ini"));
+    std::string want = shown.substr(shown.find('\n') + 1);
+    auto r = cli_test::run({"reduce", std::string(COUDERLINE_EXAMPLES) + "/garden-six/mirror.ini",
+                            std::string(COUDERLINE_EXAMPLES) + "/garden-six/readings.csv"});
+    CHECK(r.out == want);
+}
+
+TEST_CASE("every command the README quotes runs") {
+    std::string text = readme();
+    std::regex quoted("`couderline ([^`]+)`");
+    int ran = 0;
+    for (auto it = std::sregex_iterator(text.begin(), text.end(), quoted);
+         it != std::sregex_iterator(); ++it) {
+        std::istringstream words((*it)[1]);
+        std::vector<std::string> args;
+        for (std::string w; words >> w;) {
+            // the README names the example's file as a reader would have it
+            if (w == "mirror.ini") {
+                w = std::string(COUDERLINE_EXAMPLES) + "/garden-six/mirror.ini";
+            }
+            // a placeholder for any command
+            if (w == "COMMAND") {
+                w = "zones";
+            }
+            args.push_back(w);
+        }
+        INFO((*it)[1]);
+        CHECK(cli_test::run(args).status == cl::cli::ok);
+        ++ran;
+    }
+    // the quoted commands were found, so the check above means something
+    CHECK(ran >= 3);
+}
