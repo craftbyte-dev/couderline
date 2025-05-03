@@ -80,6 +80,18 @@ couderline_warnings(couderline)
 couderline_coverage(couderline)
 couderline_sanitize(couderline)
 
+install(TARGETS couderline RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS couderline_core EXPORT couderlineTargets
+  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(DIRECTORY include/couderline DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES ${PROJECT_BINARY_DIR}/generated/couderline/version.hpp
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/couderline)
+install(EXPORT couderlineTargets NAMESPACE couderline::
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/couderline)
+install(FILES cmake/couderlineConfig.cmake
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/couderline)
+
 if(COUDERLINE_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)
