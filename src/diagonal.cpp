@@ -51,7 +51,9 @@ double lit_field(const Mirror& m, double throw_, double minor) {
 }
 
 const std::vector<double>& stock_diagonals() {
-    static const std::vector<double> sizes = {17, 21, 25, 32, 38, 44, 50, 56, 63, 70, 82, 100, 114};
+    // to 114 mm the usual metric sizes; above that the inch sizes big Dobsonians use
+    static const std::vector<double> sizes = {17, 21, 25,  32,  38,  44,  50,  56, 63,
+                                              70, 82, 100, 114, 127, 152, 178, 203};
     return sizes;
 }
 

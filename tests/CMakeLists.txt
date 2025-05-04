@@ -35,6 +35,7 @@ add_executable(couderline_tests
   performance_test.cpp
   profile_test.cpp
   project_test.cpp
+  properties_test.cpp
   readings_test.cpp
   readme_test.cpp
   reduction_test.cpp

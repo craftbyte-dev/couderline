@@ -58,3 +58,13 @@ TEST_CASE("diagonals that cannot be") {
     cl::Mirror huge{1000, 3000};
     CHECK_THROWS_AS(cl::stock_diagonal(huge, 500, 100), cl::DesignError);
 }
+
+TEST_CASE("a big Dobsonian's diagonal is sold too") {
+    // a 24 inch f/3.6 with a 14 inch throw lighting 20 mm wants 20 + 589.6 * 355.6 / 2194.6, 115.5
+    // mm, past the last metric size: the 5 inch one
+    cl::Mirror big{609.6, 2194.6};
+    cl::Diagonal d = cl::stock_diagonal(big, 355.6, 20);
+    CHECK(d.minor == 127);
+    CHECK(d.field >= 20);
+    CHECK(cl::stock_diagonal(big, 355.6, 15).minor == 114);
+}
