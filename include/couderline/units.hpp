@@ -6,12 +6,12 @@
 namespace cl::units {
 
 /// What a quantity measures, and so which units it may be written in.
-enum class Kind { length, angle, wavelength, temperature };
+enum class Kind { length, angle, wavelength, temperature, mass };
 
 /// A quantity read into its base unit: millimetres for a length, radians for an angle, nanometres
-/// for a wavelength, degrees Celsius for a temperature. A bare number is taken in the base unit,
-/// except for an angle, where it is degrees. Throws InputError naming the text when it is neither
-/// a number nor a number with a unit of the kind.
+/// for a wavelength, degrees Celsius for a temperature, kilograms for a mass. A bare number is
+/// taken in the base unit, except for an angle, where it is degrees. Throws InputError naming the
+/// text when it is neither a number nor a number with a unit of the kind.
 double parse(std::string_view text, Kind kind);
 
 /// Whether a unit is one a kind may be written in, as "in" for a length.

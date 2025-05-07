@@ -71,6 +71,16 @@ std::optional<Scale> scale(std::string_view unit, Kind kind) {
             if (u == "f")
                 return Scale{5.0 / 9.0, -32 * 5.0 / 9.0};
             return std::nullopt;
+        case Kind::mass:
+            if (u.empty() || u == "kg")
+                return Scale{1};
+            if (u == "g")
+                return Scale{0.001};
+            if (u == "lb" || u == "lbs")
+                return Scale{0.45359237};
+            if (u == "oz")
+                return Scale{0.45359237 / 16};
+            return std::nullopt;
     }
     return std::nullopt;
 }
@@ -85,6 +95,8 @@ const char* name(Kind kind) {
             return "wavelength";
         case Kind::temperature:
             return "temperature";
+        case Kind::mass:
+            return "mass";
     }
     return "quantity";
 }

@@ -19,6 +19,7 @@ include(cmake/Sanitizers.cmake)
 include(GNUInstallDirs)
 
 add_library(couderline_core
+  src/balance.cpp
   src/cassegrain.cpp
   src/cell.cpp
   src/check.cpp
