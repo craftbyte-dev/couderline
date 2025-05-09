@@ -60,6 +60,12 @@ focuser = 2.4 in
 in travel = 15 mm
 field = 12 mm            ; the field to light fully
 diagonal = 38 mm
+
+[balance]
+cell = 0.8 kg
+tube = 2.5 kg
+finder = 0.3 kg at 1150 mm
+heavier eyepiece = 0.5 kg
 ```
 
 Only `[mirror]` is needed. Any command about a mirror also takes its figures as options:
@@ -101,6 +107,7 @@ this sheet with the readings left blank.
 | `tube` | a Newtonian's tube laid out round the mirror and focuser |
 | `diagonal` | the diagonal that lights a field fully |
 | `cell` | the cell a mirror wants and where its points go |
+| `balance` | where a Dobsonian's tube balances, and the bearings that hold it |
 | `cool` | how long the mirror takes to settle to the night air |
 | `eyepiece` | what an eyepiece shows, or a set to start with |
 | `sky` | resolution, reach, and what the obstruction and coatings cost |

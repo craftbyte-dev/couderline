@@ -3,6 +3,7 @@
 #include <string>
 
 #include "commands.hpp"
+#include "couderline/balance.hpp"
 #include "couderline/cassegrain.hpp"
 #include "couderline/cell.hpp"
 #include "couderline/cli.hpp"
@@ -205,6 +206,51 @@ int cassegrain_command(Args& args, Streams& io) {
                   text::fixed(m.focal, 1).c_str(), text::fixed(t.primary_conic, 3).c_str());
     io.out << buf;
     return t.obstruction > 0.4 ? findings : ok;
+}
+
+int balance_command(Args& args, Streams& io) {
+    auto heavier = args.quantity("heavier", units::Kind::mass);
+    Project p = load(args);
+    if (p.parts.empty()) {
+        throw UsageError("the mirror file has no [balance] section to weigh the tube by");
+    }
+    if (heavier) {
+        p.heavier = *heavier;
+    }
+    auto parts = placed_parts(p);
+    Balance b = balance(parts);
+    text::Table t({"part", "kg", "from the bottom, mm"});
+    for (const Part& part : parts) {
+        t.row({part.name, text::fixed(part.kg, 2), text::fixed(part.at, 0)});
+    }
+    io.out << t.str();
+    char buf[240];
+    std::snprintf(
+        buf, sizeof buf,
+        "%s kg in all, balancing %s mm up from the bottom: put the bearings' centre there\n",
+        text::fixed(b.kg, 2).c_str(), text::fixed(b.centre, 0).c_str());
+    io.out << buf;
+    if (p.heavier > 0) {
+        Tube tube = layout(p.mirror, p.tube);
+        double eyepiece_at = p.tube.cell + tube.mirror_to_diagonal;
+        double lever = eyepiece_at - b.centre;
+        std::snprintf(buf, sizeof buf,
+                      "an eyepiece %s kg heavier moves it %s mm; bearings of %s mm radius hold it "
+                      "at a friction of %s\n",
+                      text::fixed(p.heavier, 2).c_str(),
+                      text::fixed(shift(parts, p.heavier, eyepiece_at), 0).c_str(),
+                      text::fixed(bearing_radius(b.kg, p.heavier, lever, p.friction), 0).c_str(),
+                      text::fixed(p.friction, 2).c_str());
+        io.out << buf;
+        double radius = bearing_radius(b.kg, p.heavier, lever, p.friction);
+        // bearings past one and a half times the tube's radius are too big to build round it
+        if (radius > 0.75 * tube.outside) {
+            io.out << "too big to build round this tube: balance for the heavy eyepiece with a "
+                      "sliding counterweight, or fit a friction brake\n";
+            return findings;
+        }
+    }
+    return ok;
 }
 
 }  // namespace cl::cli

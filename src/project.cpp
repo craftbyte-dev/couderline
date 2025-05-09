@@ -1,5 +1,6 @@
 #include "couderline/project.hpp"
 
+#include <cmath>
 #include <fstream>
 #include <sstream>
 
@@ -166,7 +167,70 @@ void read_tube(const ini::Section& s, Project& p) {
     }
 }
 
+void read_balance(const ini::Section& s, Project& p) {
+    for (const std::string& key : s.keys()) {
+        std::string value = s.get(key);
+        if (key == "heavier eyepiece") {
+            p.heavier = quantity(s, key, Kind::mass);
+            continue;
+        }
+        if (key == "friction") {
+            p.friction = plain(s, key);
+            if (!(p.friction > 0 && p.friction < 1)) {
+                throw InputError("friction: a coefficient between nothing and one", s.line(key));
+            }
+            continue;
+        }
+        // "1.2 kg" or "1.2 kg at 40 mm"
+        std::string lower = text::lower(value);
+        std::size_t at = lower.find(" at ");
+        double kg;
+        double where = std::nan("");
+        try {
+            kg = units::parse(at == std::string::npos ? value : value.substr(0, at), Kind::mass);
+            if (at != std::string::npos) {
+                where = units::parse(value.substr(at + 4), Kind::length);
+            }
+        } catch (const InputError& e) {
+            throw InputError(
+                key + ": " + e.detail() + "; a part is written 1.2 kg or 1.2 kg at 40 mm",
+                s.line(key));
+        }
+        bool usual = key == "cell" || key == "tube" || key == "focuser" || key == "finder" ||
+                     key == "eyepiece" || key == "diagonal";
+        if (!usual && std::isnan(where)) {
+            throw InputError(key + ": say where it is, as " + value + " at 900 mm", s.line(key));
+        }
+        if (kg < 0) {
+            throw InputError(key + ": a weight of nothing or more", s.line(key));
+        }
+        p.parts.push_back({key, kg, where});
+    }
+}
+
 }  // namespace
+
+std::vector<Part> placed_parts(const Project& p) {
+    Tube t = layout(p.mirror, p.tube);
+    double at_diagonal = p.tube.cell + t.mirror_to_diagonal;
+    std::vector<Part> out = {
+        {"mirror", p.mirror.weight(), p.tube.cell - p.mirror.blank_thickness() / 2}};
+    for (Part part : p.parts) {
+        if (std::isnan(part.at)) {
+            if (part.name == "cell") {
+                part.at = p.tube.cell / 2;
+            } else if (part.name == "tube") {
+                part.at = t.length / 2;
+            } else if (part.name == "finder") {
+                part.at = t.length - t.inside / 2;
+            } else {
+                part.at = at_diagonal;
+            }
+        }
+        out.push_back(part);
+    }
+    return out;
+}
 
 Project parse_project(std::string_view text) {
     auto sections = ini::parse(text);
@@ -194,10 +258,12 @@ Project parse_project(std::string_view text) {
             read_tester(s, p);
         } else if (s.name() == "tube") {
             read_tube(s, p);
+        } else if (s.name() == "balance") {
+            read_balance(s, p);
         } else {
             throw InputError("[" + s.name() +
                                  "] is not a part of a mirror file, which has "
-                                 "[mirror], [screen], [tester] and [tube]",
+                                 "[mirror], [screen], [tester], [tube] and [balance]",
                              s.line());
         }
     }

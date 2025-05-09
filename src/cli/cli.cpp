@@ -10,7 +10,17 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 20> commands{{
+constexpr std::array<Command, 21> commands{{
+    {"balance", "where a Dobsonian's tube balances, and the bearings that hold it",
+     "FILE [--heavier KG]",
+     "Weighs the tube from the mirror file's [balance] section, the usual parts placed by the "
+     "tube's\n"
+     "layout unless a place is given, and prints where the altitude bearings' centre should be. "
+     "With\n"
+     "the heaviest eyepiece's extra weight, from the file or --heavier, prints how far it moves "
+     "the\n"
+     "balance and the bearing radius whose friction holds it.",
+     balance_command},
     {"cassegrain", "a two mirror Cassegrain laid out from its primary",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) (--system-focal F | --system-ratio N) "
      "[--back MM] [--kind classical|dall-kirkham|pressman-camichel] [--field MM] [--json]",
