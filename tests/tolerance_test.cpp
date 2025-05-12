@@ -74,3 +74,27 @@ TEST_CASE("a zone out where the conic is right") {
     REQUIRE_FALSE(v.zones_out.empty());
     CHECK(v.zones_out.front() == 5);
 }
+
+TEST_CASE("readings taken with the other source") {
+    cl::Mirror m = six();
+    auto z = fc::screen(m, 6);
+    // a fixed source's readings reduced as if the source had moved: a conic of -2
+    auto fixed = fc::reduce(m, z, fc::readings(m, z, fc::Source::fixed), fc::Source::moving);
+    CHECK_THAT(fixed.conic, WithinAbs(-2, 1e-9));
+    CHECK(cl::source_hint(m, fixed, fc::Source::moving) ==
+          "a conic twice the one wanted: were these readings taken with a fixed source?");
+    // the other way round halves it
+    auto moving = fc::reduce(m, z, fc::readings(m, z, fc::Source::moving), fc::Source::fixed);
+    CHECK_THAT(moving.conic, WithinAbs(-0.5, 1e-9));
+    CHECK(cl::source_hint(m, moving, fc::Source::fixed).find("moving source?") !=
+          std::string::npos);
+    // a mirror merely undercorrected says nothing of the sort
+    cl::Mirror under = m;
+    under.conic = -0.7;
+    CHECK(cl::source_hint(m, fc::reduce(m, z, fc::readings(under, z)), fc::Source::moving).empty());
+    CHECK(cl::source_hint(m, fc::reduce(m, z, fc::readings(m, z)), fc::Source::moving).empty());
+    // a sphere wanted has no twice to tell apart
+    cl::Mirror sphere = m;
+    sphere.conic = 0;
+    CHECK(cl::source_hint(sphere, fixed, fc::Source::moving).empty());
+}

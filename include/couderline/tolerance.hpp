@@ -50,4 +50,11 @@ struct Verdict {
 Verdict judge(const Mirror& m, const foucault::Reduction& r,
               foucault::Source source = foucault::Source::moving);
 
+/// Whether readings look taken with the other source than the one they were reduced for: a
+/// moving source's readings reduced as a fixed one's halve the conic, and a fixed source's
+/// reduced as a moving one's double it. A conic within `slack` of twice or half the one wanted,
+/// when that is far from the one wanted, is the sign. Empty when there is nothing to say.
+std::string source_hint(const Mirror& m, const foucault::Reduction& r, foucault::Source source,
+                        double slack = 0.06);
+
 }  // namespace cl

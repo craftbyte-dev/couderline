@@ -92,3 +92,26 @@ TEST_CASE("a night whose readings wander") {
         r.out.ends_with("the readings scatter too much to judge the conic by: read each zone "
                         "three times or more\n"));
 }
+
+TEST_CASE("a night read with the other source") {
+    std::string fixed = cli_test::six_inch;
+    auto mirror = cli_test::scratch("reduce8.ini", fixed);
+    // the done night's readings doubled, as a fixed source would give them
+    auto sheet =
+        cli_test::scratch("reduce8.csv", "zone,fixed\n1,0\n2,0.574\n3,1.060\n4,1.540\n5,2.018\n");
+    auto r = run({"reduce", mirror, sheet});
+    CHECK(r.out.find("conic -2.00") != std::string::npos);
+    CHECK(r.out.ends_with("were these readings taken with a fixed source?\n"));
+}
+
+TEST_CASE("a zone whose readings wander") {
+    auto mirror = cli_test::scratch("reduce9.ini", cli_test::six_inch);
+    // zone 5 read three times across 0.2 mm, where its tolerance is 0.181
+    auto sheet = cli_test::scratch(
+        "reduce9.csv", "zone,night\n1,0\n2,0.287\n3,0.530\n4,0.770\n5,0.90\n5,1.10\n5,1.01\n");
+    auto r = run({"reduce", mirror, sheet});
+    CHECK(
+        r.out.ends_with("zone 5's readings scatter by 0.100 mm, a third of its tolerance or more: "
+                        "read it again\n"));
+    CHECK(r.out.find("zone 1's") == std::string::npos);
+}

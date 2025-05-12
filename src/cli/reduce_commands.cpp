@@ -53,6 +53,21 @@ void one(const Project& p, const foucault::Session& s, std::ostream& out) {
     std::snprintf(buf, sizeof buf, "Rayleigh's quarter wave %s, Marechal's fourteenth %s\n",
                   v.rayleigh ? "met" : "not met", v.marechal ? "met" : "not met");
     out << buf << v.advice << "\n";
+    std::string hint = source_hint(p.mirror, r, p.source);
+    if (!hint.empty()) {
+        out << hint << "\n";
+    }
+    // a zone whose readings wander by a third of its tolerance cannot be trusted to judge it by
+    for (std::size_t i = 0; i < r.zones.size(); ++i) {
+        double allowed = zone_tolerance(p.mirror, r.zones[i].centre(), p.wavelength, p.source);
+        if (s.count[i] > 1 && s.spread[i] > allowed / 3) {
+            std::snprintf(buf, sizeof buf,
+                          "zone %zu's readings scatter by %s mm, a third of its tolerance or more: "
+                          "read it again\n",
+                          i + 1, text::fixed(s.spread[i], 3).c_str());
+            out << buf;
+        }
+    }
 }
 
 }  // namespace

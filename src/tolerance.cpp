@@ -7,6 +7,24 @@
 
 namespace cl {
 
+std::string source_hint(const Mirror& m, const foucault::Reduction& r, foucault::Source source,
+                        double slack) {
+    double want = m.conic;
+    if (std::abs(want) < 0.2 || std::abs(r.conic - want) < 3 * slack) {
+        return "";
+    }
+    bool moving = source == foucault::Source::moving;
+    double twice = 2 * want;
+    double half = want / 2;
+    if (moving && std::abs(r.conic - twice) <= slack) {
+        return "a conic twice the one wanted: were these readings taken with a fixed source?";
+    }
+    if (!moving && std::abs(r.conic - half) <= slack) {
+        return "a conic half the one wanted: were these readings taken with a moving source?";
+    }
+    return "";
+}
+
 double conic_error(const Mirror& m, double dk) {
     m.check();
     double F = m.focal_ratio();
