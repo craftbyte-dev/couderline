@@ -18,6 +18,7 @@ add_executable(couderline_tests
   cli_cell_test.cpp
   cli_observing_test.cpp
   cli_reduce_test.cpp
+  cli_reference_test.cpp
   cli_shop_test.cpp
   cli_telescope_test.cpp
   cli_test.cpp

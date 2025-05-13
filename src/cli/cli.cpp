@@ -10,7 +10,7 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 21> commands{{
+constexpr std::array<Command, 23> commands{{
     {"balance", "where a Dobsonian's tube balances, and the bearings that hold it",
      "FILE [--heavier KG]",
      "Weighs the tube from the mirror file's [balance] section, the usual parts placed by the "
@@ -48,6 +48,12 @@ constexpr std::array<Command, 21> commands{{
      "too\n"
      "with --strict.",
      check_command},
+    {"convert", "a quantity from one unit into another",
+     "AMOUNT UNIT UNIT, such as 6 in mm or 2 lb kg",
+     "Converts lengths, masses, angles, wavelengths and temperatures between the units mirror "
+     "files\n"
+     "take.",
+     convert_command},
     {"cool", "how long a mirror takes to settle to the night air",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) --warmer KELVIN [--within KELVIN] "
      "[--fan]",
@@ -87,6 +93,11 @@ constexpr std::array<Command, 21> commands{{
      "much of\n"
      "the field stays sharp on a flat camera sensor.",
      field_command},
+    {"glasses", "the glasses a blank may be, and what matters of each", "",
+     "Lists each glass with its density, expansion, thermal diffusivity, stiffness, Poisson's "
+     "ratio\n"
+     "and specific heat, the figures the blank's weight, sag and cooling are worked from.",
+     glasses_command},
     {"grind", "the grinding schedule from where the curve stands to the finest grit",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--cut MM | --reading MM --span MM "
      "[--ball MM]]",

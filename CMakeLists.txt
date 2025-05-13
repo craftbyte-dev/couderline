@@ -66,6 +66,7 @@ add_library(couderline_cli
   src/cli/mirror_commands.cpp
   src/cli/observing_commands.cpp
   src/cli/reduce_commands.cpp
+  src/cli/reference_commands.cpp
   src/cli/shop_commands.cpp
   src/cli/telescope_commands.cpp
   src/cli/test_commands.cpp)

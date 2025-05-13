@@ -114,6 +114,8 @@ this sheet with the readings left blank.
 | `field` | the coma free field, collimation tolerance and depth of focus |
 | `cassegrain` | a two mirror telescope laid out from its primary |
 | `check` | what a mirror maker would query in a design |
+| `glasses` | the glasses a blank may be, and what matters of each |
+| `convert` | a quantity from one unit into another |
 | `design` | the whole telescope in one Markdown report |
 
 `couderline COMMAND --help` gives a command's options. Commands exit 0 when all is well, 1 when
