@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "couderline/balance.hpp"
+#include "couderline/eyepiece.hpp"
 #include "couderline/foucault.hpp"
 #include "couderline/mirror.hpp"
 #include "couderline/tube.hpp"
@@ -35,6 +36,8 @@ struct Project {
     double heavier = 0;
     /// The friction of the altitude bearings on their pads.
     double friction = 0.1;
+    /// The eyepieces the maker has, by name, from [eyepieces].
+    std::vector<std::pair<std::string, Eyepiece>> eyepieces;
 };
 
 /// Reads a mirror file's text. [mirror] gives the diameter and the focal length or focal ratio,

@@ -1,6 +1,8 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "cli_support.hpp"
+#include "couderline/error.hpp"
+#include "couderline/project.hpp"
 
 using cli_test::run;
 
@@ -40,4 +42,30 @@ TEST_CASE("the field of a slow mirror and a fast one") {
     CHECK(fast.out.find("collimate to within 0.46 mm") != std::string::npos);
     CHECK(fast.out.ends_with(
         "a mirror this fast wants a coma corrector for wide fields and cameras\n"));
+}
+
+TEST_CASE("the eyepieces in the box") {
+    std::string text =
+        std::string(cli_test::six_inch) +
+        "[eyepieces]\nplossl 25 = 25 mm, 52 deg\nwide 15 = 15 mm, 82 deg, stop 21 mm\n"
+        "barlowed 6 = 6 mm, 50 deg, barlow 2\nold 40 = 40 mm, 44\n";
+    auto r = run({"eyepiece", cli_test::scratch("box.ini", text)});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(
+        r.out.starts_with("eyepiece    power  exit pupil  true field\n"
+                          "plossl 25      49         3.1        1.07\n"));
+    CHECK(r.out.find("\nwide 15        81         1.9        0.99\n") != std::string::npos);
+    CHECK(r.out.find("\nbarlowed 6    406         0.4        0.12  too high\n") !=
+          std::string::npos);
+    // the box is listed whatever it holds; one eyepiece is still asked for by --eyepiece
+    auto one = run({"eyepiece", cli_test::scratch("box2.ini", text), "--eyepiece", "10mm"});
+    CHECK(one.out.starts_with("122 power"));
+}
+
+TEST_CASE("eyepieces written wrongly") {
+    std::string base = std::string(cli_test::six_inch) + "[eyepieces]\n";
+    CHECK_THROWS_AS(cl::parse_project(base + "x = big\n"), cl::InputError);
+    CHECK_THROWS_AS(cl::parse_project(base + "x = 25 mm, 200 deg\n"), cl::InputError);
+    CHECK_THROWS_AS(cl::parse_project(base + "x = 25 mm, barlow lots\n"), cl::InputError);
+    CHECK_THROWS_AS(cl::parse_project(base + "x = 25 mm, barlow 0.5\n"), cl::InputError);
 }

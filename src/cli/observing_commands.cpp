@@ -38,6 +38,19 @@ int eyepiece_command(Args& args, Streams& io) {
         }
         return ok;
     }
+    if (!p.eyepieces.empty()) {
+        text::Table owned({"eyepiece", "power", "exit pupil", "true field", ""});
+        for (const auto& [name, e] : p.eyepieces) {
+            View v = view(m, e);
+            std::string note = v.magnification > highest_power(m) ? "too high"
+                               : v.exit_pupil > 7                 ? "pupil wider than the eye"
+                                                                  : "";
+            owned.row({name, text::fixed(v.magnification, 0), text::fixed(v.exit_pupil, 1),
+                       text::fixed(v.true_field, 2), note});
+        }
+        io.out << owned.str();
+        return ok;
+    }
     std::snprintf(buf, sizeof buf, "powers worth using: %s to %s\n",
                   text::fixed(lowest_power(m), 0).c_str(),
                   text::fixed(highest_power(m), 0).c_str());

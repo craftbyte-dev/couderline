@@ -83,9 +83,10 @@ constexpr std::array<Command, 23> commands{{
      "[--stop MM] [--barlow N]]",
      "With --eyepiece, prints its power, exit pupil and true field, from the --stop when given; "
      "exits 3\n"
-     "past the highest useful power or an exit pupil wider than the eye's. Without, prints the "
-     "range of\n"
-     "useful powers and a set of eyepieces chosen by their exit pupils.",
+     "past the highest useful power or an exit pupil wider than the eye's. Without, prints "
+     "what each\n"
+     "eyepiece of the file's [eyepieces] does, or else the useful powers and a set chosen by "
+     "exit pupil.",
      eyepiece_command},
     {"field", "the coma free field, collimation tolerance and depth of focus",
      "(FILE | --diameter D (--focal F | --focal-ratio N))",

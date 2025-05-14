@@ -208,6 +208,45 @@ void read_balance(const ini::Section& s, Project& p) {
     }
 }
 
+/// An eyepiece written "25 mm, 52 deg" with a stop or a Barlow after: "stop 21.6 mm", "barlow 2".
+void read_eyepieces(const ini::Section& s, Project& p) {
+    for (const std::string& key : s.keys()) {
+        auto parts = text::split(s.get(key), ',');
+        if (parts.empty()) {
+            throw InputError(key + ": an eyepiece is written 25 mm, 52 deg", s.line(key));
+        }
+        Eyepiece e{0};
+        try {
+            e.focal = units::parse(parts[0], Kind::length);
+            for (std::size_t i = 1; i < parts.size(); ++i) {
+                std::string piece = text::lower(parts[i]);
+                if (piece.starts_with("stop ")) {
+                    e.field_stop = units::parse(piece.substr(5), Kind::length);
+                } else if (piece.starts_with("barlow ")) {
+                    auto x = text::number(piece.substr(7));
+                    if (!x) {
+                        throw InputError("\"" + parts[i] + "\" is not a Barlow's power");
+                    }
+                    e.barlow = *x;
+                } else {
+                    e.apparent =
+                        units::express(units::parse(piece, Kind::angle), "deg", Kind::angle);
+                }
+            }
+        } catch (const InputError& err) {
+            throw InputError(key + ": " + err.detail() + "; an eyepiece is written 25 mm, 52 deg",
+                             s.line(key));
+        }
+        if (!(e.focal > 0) || !(e.apparent > 0 && e.apparent < 130) || e.barlow < 1) {
+            throw InputError(key +
+                                 ": a focal length, an apparent field under 130 degrees, a "
+                                 "Barlow of one or more",
+                             s.line(key));
+        }
+        p.eyepieces.emplace_back(key, e);
+    }
+}
+
 }  // namespace
 
 std::vector<Part> placed_parts(const Project& p) {
@@ -260,10 +299,12 @@ Project parse_project(std::string_view text) {
             read_tube(s, p);
         } else if (s.name() == "balance") {
             read_balance(s, p);
+        } else if (s.name() == "eyepieces") {
+            read_eyepieces(s, p);
         } else {
             throw InputError("[" + s.name() +
                                  "] is not a part of a mirror file, which has "
-                                 "[mirror], [screen], [tester], [tube] and [balance]",
+                                 "[mirror], [screen], [tester], [tube], [balance] and [eyepieces]",
                              s.line());
         }
     }
