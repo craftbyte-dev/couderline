@@ -26,6 +26,7 @@ add_executable(couderline_tests
   cli_tolerance_test.cpp
   coating_test.cpp
   diagonal_test.cpp
+  drawing_test.cpp
   examples_test.cpp
   eyepiece_test.cpp
   field_test.cpp

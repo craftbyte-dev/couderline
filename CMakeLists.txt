@@ -25,6 +25,7 @@ add_library(couderline_core
   src/check.cpp
   src/coating.cpp
   src/diagonal.cpp
+  src/drawing.cpp
   src/eyepiece.cpp
   src/field.cpp
   src/foucault.cpp

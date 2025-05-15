@@ -8,6 +8,7 @@
 #include "couderline/cell.hpp"
 #include "couderline/cli.hpp"
 #include "couderline/diagonal.hpp"
+#include "couderline/drawing.hpp"
 #include "couderline/error.hpp"
 #include "couderline/text.hpp"
 #include "couderline/thermal.hpp"
@@ -36,6 +37,7 @@ void describe(const Mirror& m, const Diagonal& d, std::ostream& out) {
 }  // namespace
 
 int tube_command(Args& args, Streams& io) {
+    auto out = args.option("out");
     Project p = load(args);
     Tube t = layout(p.mirror, p.tube);
     Diagonal d = t.diagonal;
@@ -59,6 +61,11 @@ int tube_command(Args& args, Streams& io) {
     rows.row({"tube length", text::fixed(t.length, 1)});
     io.out << rows.str();
     describe(p.mirror, d, io.out);
+    if (out) {
+        t.diagonal = d;
+        save(*out, side_view_svg(p.mirror, t, p.tube));
+        io.out << "wrote " << *out << ": the tube from the side, to scale\n";
+    }
     return ok;
 }
 

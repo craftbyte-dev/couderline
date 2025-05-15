@@ -171,7 +171,7 @@ constexpr std::array<Command, 23> commands{{
      "Prints how far a sphere is from the paraboloid, the range of conics Rayleigh's quarter wave\n"
      "allows, whether a sphere will do, and each zone's tolerance on its Foucault reading.",
      tolerance_command},
-    {"tube", "a Newtonian's tube laid out round the mirror and focuser", "FILE",
+    {"tube", "a Newtonian's tube laid out round the mirror and focuser", "FILE [--out FILE.svg]",
      "Lays out the tube from the mirror file's [tube]: the tube's diameters, the diagonal's "
      "distance\n"
      "from the mirror and the focus, and the length, with the diagonal the file names or the stock "
