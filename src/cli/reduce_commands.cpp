@@ -6,6 +6,7 @@
 #include "couderline/cli.hpp"
 #include "couderline/error.hpp"
 #include "couderline/profile.hpp"
+#include "couderline/progress.hpp"
 #include "couderline/readings.hpp"
 #include "couderline/reduction.hpp"
 #include "couderline/text.hpp"
@@ -103,14 +104,32 @@ int reduce_command(Args& args, Streams& io) {
         if (all) {
             text::Table t({"session", "conic", "give or take", "pv", "rms", "strehl"});
             bool done = false;
+            std::vector<Night> dated;
             for (const auto& s : sessions) {
                 auto r = foucault::reduce(p.mirror, p.zones, s.zeroed(), p.source, p.wavelength);
                 t.row({s.label, text::fixed(r.conic, 2), text::fixed(r.conic_error, 2), waves(r.pv),
                        waves(r.rms), text::fixed(r.strehl, 2)});
                 Verdict v = judge(p.mirror, r, p.source);
                 done = v.rayleigh && v.marechal && v.zones_out.empty();
+                if (auto day = day_number(s.label)) {
+                    dated.push_back({*day, r.conic});
+                }
             }
             io.out << t.str();
+            if (!done && dated.size() >= 2 && dated.size() == sessions.size()) {
+                try {
+                    Progress pr = progress(dated, p.mirror.conic);
+                    if (pr.way == Progress::Way::closing && pr.arrives) {
+                        io.out << "at the rate of the last two nights the conic arrives about "
+                               << date_of(*pr.arrives) << "\n";
+                    } else if (pr.way == Progress::Way::wandering) {
+                        io.out << "the last night moved the conic away from the one wanted: "
+                                  "check the strokes\n";
+                    }
+                } catch (const DesignError&) {
+                    // nights out of order say nothing of progress
+                }
+            }
             return done ? ok : findings;
         }
         const foucault::Session* pick = &pick_session(sessions, session, words[1]);

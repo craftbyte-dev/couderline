@@ -36,6 +36,7 @@ add_library(couderline_core
   src/mirror.cpp
   src/performance.cpp
   src/profile.cpp
+  src/progress.cpp
   src/project.cpp
   src/readings.cpp
   src/reduction.cpp
