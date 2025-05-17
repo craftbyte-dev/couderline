@@ -44,3 +44,13 @@ TEST_CASE("tolerances and worksheets take the screen and tester options") {
     CHECK(sheet.out == "zone,night\n1,\n2,\n3,\n4,\n");
     CHECK(run({"tolerance", mirror, "--zones", "2.5"}).status == cl::cli::usage);
 }
+
+TEST_CASE("the ronchi command's strip") {
+    auto mirror = cli_test::scratch("strip.ini", cli_test::six_inch);
+    auto r = run({"ronchi", mirror, "--strip"});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out.find(">-6.0 mm</text>") != std::string::npos);
+    auto file = cli_test::scratch("strip.svg", "");
+    auto w = run({"ronchi", mirror, "--strip", "--offset", "8mm", "--out", file});
+    CHECK(w.out == "wrote " + file + ": four ronchigrams from -8.0 to 8.0 mm\n");
+}

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 #include "couderline/mirror.hpp"
 
@@ -32,5 +33,11 @@ double bands(const Mirror& m, const Grating& g);
 /// The ronchigram as an SVG picture, `pixels` across: the mirror's disc with its dark bands, drawn
 /// as runs of dark along each row.
 std::string svg(const Mirror& m, const Grating& g, int pixels = 240);
+
+/// The ronchigrams a grating shows at several offsets side by side, each `pixels` across and
+/// labelled with its offset: inside and outside the centre of curvature, the bands bow opposite
+/// ways, which is how a figure is read off the glass.
+std::string strip_svg(const Mirror& m, double lpi, const std::vector<double>& offsets,
+                      int pixels = 160);
 
 }  // namespace cl::ronchi

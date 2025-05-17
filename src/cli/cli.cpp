@@ -141,7 +141,8 @@ constexpr std::array<Command, 23> commands{{
      "see the figure come in. Exits 3 when the mirror is not yet within its tolerances.",
      reduce_command},
     {"ronchi", "the ronchigram a grating shows, drawn as an SVG",
-     "(FILE | --diameter D (--focal F | --focal-ratio N)) --offset MM [--lpi N] [--pixels N] "
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) (--offset MM | --strip [--offset MM]) "
+     "[--lpi N] [--pixels N] "
      "[--out FILE.svg]",
      "Draws what a Ronchi grating of --lpi lines an inch, 100 unless given, shows of the mirror "
      "set\n"

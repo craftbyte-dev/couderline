@@ -127,7 +127,21 @@ int ronchi_command(Args& args, Streams& io) {
     auto offset = args.quantity("offset", units::Kind::length);
     auto out = args.option("out");
     auto pixels = args.number("pixels");
+    bool strip = args.flag("strip");
     Project p = load(args);
+    if (strip) {
+        // a pair inside and a pair outside, as far out as the offset given or 6 mm
+        double o = offset ? std::abs(*offset) : 6;
+        std::string svg_ = ronchi::strip_svg(p.mirror, lpi ? *lpi : 100, {-o, -o / 2, o / 2, o});
+        if (!out) {
+            io.out << svg_;
+            return ok;
+        }
+        save(*out, svg_);
+        io.out << "wrote " << *out << ": four ronchigrams from " << text::fixed(-o, 1) << " to "
+               << text::fixed(o, 1) << " mm\n";
+        return ok;
+    }
     if (!offset) {
         throw UsageError(
             "give the grating's --offset from the centre of curvature, as -6mm inside");

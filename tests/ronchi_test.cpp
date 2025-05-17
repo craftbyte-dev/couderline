@@ -80,3 +80,20 @@ TEST_CASE("a ronchigram as a picture") {
     CHECK(s.find("<rect ") != std::string::npos);
     CHECK_THROWS_AS(rc::svg(six(), rc::Grating{100, 6}, 5), cl::DesignError);
 }
+
+TEST_CASE("a strip of ronchigrams either side of focus") {
+    std::string s = rc::strip_svg(six(), 100, {-6, -3, 3, 6}, 40);
+    // four of 40 pixels with 12 between and round them
+    CHECK(s.starts_with("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 220 80\""));
+    CHECK(s.find(">-6.0 mm</text>") != std::string::npos);
+    CHECK(s.find(">+3.0 mm</text>") != std::string::npos);
+    std::size_t discs = 0;
+    for (auto at = s.find("<circle"); at != std::string::npos; at = s.find("<circle", at + 1)) {
+        ++discs;
+    }
+    CHECK(discs == 4);
+    CHECK_THROWS_AS(rc::strip_svg(six(), 100, {}), cl::DesignError);
+    CHECK_THROWS_AS(rc::strip_svg(six(), 0, {6}), cl::DesignError);
+    // one picture alone is the same bands as before
+    CHECK(rc::svg(six(), rc::Grating{100, -6}, 60).find("<rect ") != std::string::npos);
+}

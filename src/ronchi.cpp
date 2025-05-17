@@ -37,24 +37,17 @@ double bands(const Mirror& m, const Grating& g) {
     return across / g.period();
 }
 
-std::string svg(const Mirror& m, const Grating& g, int pixels) {
-    m.check();
-    g.period();
-    if (pixels < 20 || pixels > 2000) {
-        throw DesignError("a ronchigram is drawn 20 to 2000 pixels across");
-    }
+namespace {
+
+/// The disc and its dark bands, drawn with its corner at (x0, y0).
+std::string draw(const Mirror& m, const Grating& g, int pixels, int x0, int y0) {
     double r = m.radius();
     double step = 2 * r / pixels;
     std::string out;
     char buf[200];
     std::snprintf(buf, sizeof buf,
-                  "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 %d %d\" width=\"%d\" "
-                  "height=\"%d\">\n",
-                  pixels, pixels, pixels, pixels);
-    out += buf;
-    std::snprintf(buf, sizeof buf,
                   "<circle cx=\"%g\" cy=\"%g\" r=\"%g\" fill=\"#f4f1e6\" stroke=\"#333\"/>\n",
-                  pixels / 2.0, pixels / 2.0, pixels / 2.0);
+                  x0 + pixels / 2.0, y0 + pixels / 2.0, pixels / 2.0);
     out += buf;
     out += "<g fill=\"#222\">\n";
     for (int row = 0; row < pixels; ++row) {
@@ -67,15 +60,63 @@ std::string svg(const Mirror& m, const Grating& g, int pixels) {
                 start = col;
             } else if (!in && start >= 0) {
                 std::snprintf(buf, sizeof buf,
-                              "<rect x=\"%d\" y=\"%d\" width=\"%d\" height=\"1\"/>\n", start, row,
-                              col - start);
+                              "<rect x=\"%d\" y=\"%d\" width=\"%d\" height=\"1\"/>\n", x0 + start,
+                              y0 + row, col - start);
                 out += buf;
                 start = -1;
             }
         }
     }
-    out += "</g>\n</svg>\n";
+    out += "</g>\n";
     return out;
+}
+
+}  // namespace
+
+std::string svg(const Mirror& m, const Grating& g, int pixels) {
+    m.check();
+    g.period();
+    if (pixels < 20 || pixels > 2000) {
+        throw DesignError("a ronchigram is drawn 20 to 2000 pixels across");
+    }
+    char buf[200];
+    std::snprintf(buf, sizeof buf,
+                  "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 %d %d\" width=\"%d\" "
+                  "height=\"%d\">\n",
+                  pixels, pixels, pixels, pixels);
+    return std::string(buf) + draw(m, g, pixels, 0, 0) + "</svg>\n";
+}
+
+std::string strip_svg(const Mirror& m, double lpi, const std::vector<double>& offsets, int pixels) {
+    m.check();
+    if (offsets.empty() || offsets.size() > 8) {
+        throw DesignError("a strip shows one to eight offsets");
+    }
+    if (pixels < 20 || pixels > 600) {
+        throw DesignError("each ronchigram of a strip is drawn 20 to 600 pixels across");
+    }
+    int gap = 12;
+    int label = 16;
+    int n = static_cast<int>(offsets.size());
+    int width = n * pixels + (n + 1) * gap;
+    int height = pixels + 2 * gap + label;
+    char buf[200];
+    std::snprintf(buf, sizeof buf,
+                  "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 %d %d\" width=\"%d\" "
+                  "height=\"%d\" font-family=\"sans-serif\" font-size=\"11\">\n",
+                  width, height, width, height);
+    std::string out = buf;
+    for (int i = 0; i < n; ++i) {
+        Grating g{lpi, offsets[static_cast<std::size_t>(i)]};
+        g.period();
+        int x0 = gap + i * (pixels + gap);
+        out += draw(m, g, pixels, x0, gap);
+        std::snprintf(buf, sizeof buf,
+                      "<text x=\"%g\" y=\"%d\" text-anchor=\"middle\">%+.1f mm</text>\n",
+                      x0 + pixels / 2.0, gap + pixels + label, g.offset);
+        out += buf;
+    }
+    return out + "</svg>\n";
 }
 
 }  // namespace cl::ronchi
