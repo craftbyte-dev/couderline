@@ -85,3 +85,14 @@ TEST_CASE("the check command") {
     CHECK(s.out.starts_with("note: a sphere is within a quarter wave"));
     CHECK(cli_test::run({"check", slow, "--strict"}).status == cl::cli::findings);
 }
+
+TEST_CASE("the check as JSON") {
+    auto fast = cli_test::scratch(
+        "checkj.ini",
+        "[mirror]\nname = Quick\ndiameter = 12 in\nfocal ratio = 3.2\nthickness = 1 in\n");
+    auto r = cli_test::run({"check", fast, "--json"});
+    CHECK(r.status == cl::cli::findings);
+    CHECK(r.out.find(
+              "\"mirror\": \"Quick\",\n  \"findings\": [\n    {\n      \"level\": \"warning\",") !=
+          std::string::npos);
+}

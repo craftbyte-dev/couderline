@@ -76,3 +76,11 @@ TEST_CASE("a Cassegrain as JSON, with a field") {
     CHECK(r.out.find("\"secondaryDiameter\": 53.75,") != std::string::npos);
     CHECK(r.out.find("\"secondaryConic\": -2.777777778") != std::string::npos);
 }
+
+TEST_CASE("the tube as JSON") {
+    auto mirror = cli_test::scratch("tubej.ini", cli_test::six_inch);
+    auto r = run({"tube", mirror, "--json"});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out.find("\"kind\": \"tube\",\n  \"inside\": 202.4,") != std::string::npos);
+    CHECK(r.out.find("\"minor\": 38.0,") != std::string::npos);
+}

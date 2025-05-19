@@ -83,8 +83,23 @@ int design_command(Args& args, Streams& io) {
 
 int check_command(Args& args, Streams& io) {
     bool strict = args.flag("strict");
+    bool as_json = args.flag("json");
     Project p = load(args);
     auto found = check(p);
+    if (as_json) {
+        json::Value list = json::Value::array();
+        bool warned = false;
+        for (const Finding& f : found) {
+            bool warn = f.level == Finding::Level::warning;
+            warned = warned || warn;
+            list.add(
+                json::Value::object().put("level", warn ? "warning" : "note").put("what", f.what));
+        }
+        json::Value v = document("check");
+        v.put("mirror", p.name).put("findings", list);
+        io.out << v.str();
+        return warned || (strict && !found.empty()) ? findings : ok;
+    }
     if (found.empty()) {
         io.out << "nothing to query\n";
         return ok;

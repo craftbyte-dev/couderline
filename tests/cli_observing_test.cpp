@@ -69,3 +69,10 @@ TEST_CASE("eyepieces written wrongly") {
     CHECK_THROWS_AS(cl::parse_project(base + "x = 25 mm, barlow lots\n"), cl::InputError);
     CHECK_THROWS_AS(cl::parse_project(base + "x = 25 mm, barlow 0.5\n"), cl::InputError);
 }
+
+TEST_CASE("the sky as JSON") {
+    auto r = run({"sky", "--diameter", "6in", "--focal-ratio", "8", "--obstruction", "0.25",
+                  "--coating", "enhanced", "--json"});
+    CHECK(r.out.find("\"kind\": \"sky\",\n  \"dawes\": 0.7611548556") != std::string::npos);
+    CHECK(r.out.find("\"throughput\": ") != std::string::npos);
+}

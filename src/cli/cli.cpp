@@ -39,7 +39,7 @@ constexpr std::array<Command, 23> commands{{
      "they go; --points asks for another count and --out draws them under the mirror's outline.",
      cell_command},
     {"check", "what a mirror maker would query in a design",
-     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--strict]",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--strict] [--json]",
      "Prints warnings, worth changing before the glass is cut, and notes, worth knowing: a mirror "
      "too\n"
      "fast to test easily, a blank too thin for its cell, zones too few or too narrow, a diagonal "
@@ -151,7 +151,8 @@ constexpr std::array<Command, 23> commands{{
      "that bow the same way and as much mean the figure is there.",
      ronchi_command},
     {"sky", "what the telescope can do on the sky",
-     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--obstruction SHARE] [--coating NAME]",
+     "(FILE | --diameter D (--focal F | --focal-ratio N)) [--obstruction SHARE] [--coating NAME] "
+     "[--json]",
      "Prints the resolution limits, light grasp, faintest star and Airy disc; with an "
      "--obstruction,\n"
      "a share of the diameter, what it costs; with a --coating on both mirrors, the light that "
@@ -172,7 +173,8 @@ constexpr std::array<Command, 23> commands{{
      "Prints how far a sphere is from the paraboloid, the range of conics Rayleigh's quarter wave\n"
      "allows, whether a sphere will do, and each zone's tolerance on its Foucault reading.",
      tolerance_command},
-    {"tube", "a Newtonian's tube laid out round the mirror and focuser", "FILE [--out FILE.svg]",
+    {"tube", "a Newtonian's tube laid out round the mirror and focuser",
+     "FILE [--out FILE.svg] [--json]",
      "Lays out the tube from the mirror file's [tube]: the tube's diameters, the diagonal's "
      "distance\n"
      "from the mirror and the focus, and the length, with the diagonal the file names or the stock "

@@ -68,10 +68,28 @@ int eyepiece_command(Args& args, Streams& io) {
 int sky_command(Args& args, Streams& io) {
     auto obstruction = args.number("obstruction");
     auto coat = args.option("coating");
+    bool as_json = args.flag("json");
     Project p = load(args);
     const Mirror& m = p.mirror;
     double o = obstruction ? *obstruction : 0;
     Performance s = performance(m, o, p.wavelength);
+    if (as_json) {
+        json::Value v = document("sky");
+        v.put("dawes", s.dawes)
+            .put("rayleigh", s.rayleigh)
+            .put("sparrow", s.sparrow)
+            .put("lightGrasp", s.light_grasp)
+            .put("limitingMagnitude", s.limiting_magnitude)
+            .put("airyRadius", s.airy_radius)
+            .put("peak", s.peak)
+            .put("contrastAperture", s.contrast_aperture);
+        if (coat) {
+            const Coating& c = coating(*coat);
+            v.put("throughput", throughput(c, c, o));
+        }
+        io.out << v.str();
+        return ok;
+    }
     text::Table t({"measure", "value"});
     t.row({"Dawes's limit, arc seconds", text::fixed(s.dawes, 2)});
     t.row({"Rayleigh's limit", text::fixed(s.rayleigh, 2)});

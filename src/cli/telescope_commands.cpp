@@ -38,6 +38,7 @@ void describe(const Mirror& m, const Diagonal& d, std::ostream& out) {
 
 int tube_command(Args& args, Streams& io) {
     auto out = args.option("out");
+    bool as_json = args.flag("json");
     Project p = load(args);
     Tube t = layout(p.mirror, p.tube);
     Diagonal d = t.diagonal;
@@ -51,6 +52,23 @@ int tube_command(Args& args, Streams& io) {
         d.minor = *p.diagonal;
         d.field = lit_field(p.mirror, t.throw_, d.minor);
         d.offset = d.minor * (p.mirror.diameter - d.field) / (4 * p.mirror.focal);
+    }
+    if (as_json) {
+        json::Value v = document("tube");
+        v.put("inside", t.inside)
+            .put("outside", t.outside)
+            .put("mirrorToDiagonal", t.mirror_to_diagonal)
+            .put("diagonalToFocus", t.throw_)
+            .put("diagonalToFront", t.front)
+            .put("length", t.length)
+            .put("diagonal", json::Value::object()
+                                 .put("minor", d.minor)
+                                 .put("major", d.major())
+                                 .put("offset", d.offset)
+                                 .put("litField", d.field)
+                                 .put("obstruction", obstruction(p.mirror, d)));
+        io.out << v.str();
+        return ok;
     }
     text::Table rows({"part", "millimetres"});
     rows.row({"tube inside", text::fixed(t.inside, 1)});
