@@ -10,7 +10,7 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 23> commands{{
+constexpr std::array<Command, 24> commands{{
     {"balance", "where a Dobsonian's tube balances, and the bearings that hold it",
      "FILE [--heavier KG]",
      "Weighs the tube from the mirror file's [balance] section, the usual parts placed by the "
@@ -150,6 +150,14 @@ constexpr std::array<Command, 23> commands{{
      "bands\n"
      "that bow the same way and as much mean the figure is there.",
      ronchi_command},
+    {"sag", "the depth of the surface across the mirror, and its departure from the spheres",
+     "FILE [--steps N] [--json]",
+     "Prints the depth of the figured surface at equal steps from the centre to the edge, beside "
+     "the depth of the sphere of the centre's curvature, the departure from that sphere, and the "
+     "departure from the sphere through the centre and the edge, which is the one a mirror is best "
+     "figured from. Departures are in nanometres and waves; --steps sets how many steps there are, "
+     "10 unless given.",
+     sag_command},
     {"sky", "what the telescope can do on the sky",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--obstruction SHARE] [--coating NAME] "
      "[--json]",

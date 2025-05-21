@@ -73,3 +73,27 @@ TEST_CASE("a mirror and its zones as JSON") {
           std::string::npos);
     CHECK(z.out.find("\"inner\": 0.0,") != std::string::npos);
 }
+
+TEST_CASE("a sag table across the six inch") {
+    auto mirror = cli_test::scratch("sag.ini", cli_test::six_inch);
+    auto r = run({"sag", mirror, "--steps", "4"});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out.find("radius   depth  sphere  departure nm  from best nm   waves\n") !=
+          std::string::npos);
+    CHECK(r.out.find("  76.2  1.1906  1.1909         290.8           0.0   0.000\n") !=
+          std::string::npos);
+    CHECK(r.out.find("best sphere: radius of curvature 2439.0 mm, 0.595 mm longer") !=
+          std::string::npos);
+    CHECK(r.out.find("takes off 72 nm at most, at 57.1 mm from the centre") != std::string::npos);
+}
+
+TEST_CASE("a sag table as JSON, and steps it refuses") {
+    auto r = run({"sag", "--diameter", "6in", "--focal-ratio", "8", "--steps", "2", "--json"});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out.find("\"kind\": \"sag\",\n  \"conic\": -1.0,\n  \"bestSphere\": 2438.99") !=
+          std::string::npos);
+    CHECK(run({"sag", "--diameter", "6in", "--focal-ratio", "8", "--steps", "2.5"}).status ==
+          cl::cli::usage);
+    CHECK(run({"sag", "--diameter", "6in", "--focal-ratio", "8", "--steps", "0"}).status ==
+          cl::cli::usage);
+}

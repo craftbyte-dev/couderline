@@ -1,3 +1,4 @@
+#include <cmath>
 #include <cstdio>
 #include <string>
 
@@ -6,6 +7,7 @@
 #include "couderline/cli.hpp"
 #include "couderline/mirror.hpp"
 #include "couderline/report.hpp"
+#include "couderline/sag.hpp"
 #include "couderline/text.hpp"
 #include "couderline/tolerance.hpp"
 #include "couderline/units.hpp"
@@ -113,6 +115,68 @@ int check_command(Args& args, Streams& io) {
         }
     }
     return code;
+}
+
+int sag_command(Args& args, Streams& io) {
+    bool as_json = args.flag("json");
+    auto steps = args.number("steps");
+    Project p = load(args);
+    const Mirror& m = p.mirror;
+    int n = 10;
+    if (steps) {
+        if (*steps != std::floor(*steps) || *steps < 1 || *steps > 200) {
+            throw UsageError("--steps: a whole number from 1 to 200");
+        }
+        n = static_cast<int>(*steps);
+    }
+    auto rows = sag_table(m, n);
+    double best = best_sphere_curvature(m);
+    // the wavelength is in nanometres and the surface in millimetres; the wavefront doubles it
+    auto waves = [&](double mm) { return 2 * mm * 1e6 / p.wavelength; };
+    if (as_json) {
+        json::Value list = json::Value::array();
+        for (const SagPoint& r : rows) {
+            list.add(json::Value::object()
+                         .put("r", r.r)
+                         .put("surface", r.surface)
+                         .put("sphere", r.sphere)
+                         .put("departure", r.departure)
+                         .put("fromBest", r.from_best));
+        }
+        json::Value v = document("sag");
+        v.put("conic", m.conic).put("bestSphere", best).put("points", list);
+        io.out << v.str();
+        return ok;
+    }
+    text::Table t({"radius", "depth", "sphere", "departure nm", "from best nm", "waves"});
+    const SagPoint* deepest = &rows.front();
+    for (const SagPoint& r : rows) {
+        if (std::abs(r.from_best) > std::abs(deepest->from_best)) {
+            deepest = &r;
+        }
+        t.row({text::fixed(r.r, 1), text::fixed(r.surface, 4), text::fixed(r.sphere, 4),
+               text::fixed(r.departure * 1e6, 1), text::fixed(r.from_best * 1e6, 1),
+               text::fixed(waves(r.from_best), 3)});
+    }
+    auto& out = io.out;
+    if (!p.name.empty()) {
+        out << p.name << "\n";
+    }
+    out << t.str();
+    char buf[240];
+    std::snprintf(buf, sizeof buf,
+                  "best sphere: radius of curvature %s, %s mm longer than the centre's\n",
+                  units::mm(best).c_str(), text::fixed(best - m.curvature(), 3).c_str());
+    out << buf;
+    if (std::abs(deepest->from_best) > 0) {
+        std::snprintf(
+            buf, sizeof buf, "figuring from it takes off %s at most, at %s from the centre\n",
+            units::fine(std::abs(deepest->from_best)).c_str(), units::mm(deepest->r).c_str());
+        out << buf;
+    } else {
+        out << "the surface is the sphere: there is nothing to figure\n";
+    }
+    return ok;
 }
 
 }  // namespace cl::cli
