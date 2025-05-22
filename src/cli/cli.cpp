@@ -10,7 +10,7 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 24> commands{{
+constexpr std::array<Command, 25> commands{{
     {"balance", "where a Dobsonian's tube balances, and the bearings that hold it",
      "FILE [--heavier KG]",
      "Weighs the tube from the mirror file's [balance] section, the usual parts placed by the "
@@ -116,6 +116,15 @@ constexpr std::array<Command, 24> commands{{
      "each\n"
      "window reaches above and below the line through the centre, 12 degrees unless given.",
      mask_command},
+    {"measure", "a radius of curvature from a tape, a source and its image, or the sun",
+     "[FILE] (--tape LEN | --source LEN --image LEN | --sun LEN) [--to LEN]",
+     "Works out the radius of curvature and focal length from what was measured on the bench: "
+     "--tape, the distance from the face to the knife at the null of a moving source; --source and "
+     "--image, a source and the sharp image of it, each from the face; or --sun, the diameter of "
+     "the sun's image at the focus. --to says how finely the readings were taken, 1 mm unless "
+     "given, or 0.1 mm for the sun's image. With a mirror file or its figures, says how far the "
+     "curve is from the design and how much deeper it must be ground.",
+     measure_command},
     {"mirror", "a mirror's geometry, its blank and what figuring must take off",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--conic K] [--thickness T] "
      "[--glass NAME] [--json]",

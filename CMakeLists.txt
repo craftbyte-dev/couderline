@@ -33,6 +33,7 @@ add_library(couderline_core
   src/ini.cpp
   src/json.cpp
   src/mask.cpp
+  src/measure.cpp
   src/mirror.cpp
   src/performance.cpp
   src/profile.cpp

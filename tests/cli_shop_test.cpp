@@ -75,3 +75,43 @@ TEST_CASE("a spherometer asked wrongly") {
     CHECK(run({"spherometer", "--span", "50mm", "--reading", "0.5mm", "x"}).status ==
           cl::cli::usage);
 }
+
+TEST_CASE("measuring the curve with a tape") {
+    auto r = run({"measure", "--tape", "2441"});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out == "radius of curvature 2441.0 mm give or take 1.0 mm, focal length 1220.5 mm\n");
+}
+
+TEST_CASE("a measured curve against the design") {
+    auto mirror = cli_test::scratch("measure.ini", cli_test::six_inch);
+    auto shallow = run({"measure", mirror, "--tape", "2470"});
+    CHECK(shallow.status == cl::cli::findings);
+    CHECK(shallow.out.find("f/8.10 against the f/8.00 designed, 31.6 mm long\n"
+                           "grind 0.015 mm deeper at the centre to reach the design\n") !=
+          std::string::npos);
+    auto deep = run({"measure", mirror, "--tape", "2330"});
+    CHECK(deep.status == cl::cli::findings);
+    CHECK(deep.out.find("the curve is 0.055 mm deeper than designed") != std::string::npos);
+    auto close = run({"measure", mirror, "--tape", "2455"});
+    CHECK(close.status == cl::cli::ok);
+    CHECK(close.out.find("within one percent of the design: make the tube to suit") !=
+          std::string::npos);
+}
+
+TEST_CASE("a source and its image, and the sun") {
+    auto mirror = cli_test::scratch("measure2.ini", cli_test::six_inch);
+    auto pair = run({"measure", mirror, "--source", "9000", "--image", "1410"});
+    CHECK(pair.status == cl::cli::ok);
+    CHECK(pair.out.find("radius of curvature 2438.0 mm give or take 1.5 mm") != std::string::npos);
+    CHECK(pair.out.find("inside what the measurement can tell") != std::string::npos);
+    auto sun = run({"measure", "--sun", "11.35", "--to", "0.05"});
+    CHECK(sun.out ==
+          "radius of curvature 2439.5 mm give or take 42.1 mm, focal length 1219.8 mm\n");
+}
+
+TEST_CASE("measure wants one way of measuring") {
+    CHECK(run({"measure"}).status == cl::cli::usage);
+    CHECK(run({"measure", "--tape", "2400", "--sun", "11"}).status == cl::cli::usage);
+    CHECK(run({"measure", "--source", "9000"}).status == cl::cli::usage);
+    CHECK(run({"measure", "--tape", "0"}).status == cl::cli::failed);
+}

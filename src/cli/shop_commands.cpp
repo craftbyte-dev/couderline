@@ -1,9 +1,12 @@
+#include <cmath>
 #include <cstdio>
+#include <optional>
 #include <string>
 
 #include "commands.hpp"
 #include "couderline/cli.hpp"
 #include "couderline/grinding.hpp"
+#include "couderline/measure.hpp"
 #include "couderline/spherometer.hpp"
 #include "couderline/text.hpp"
 #include "couderline/units.hpp"
@@ -103,6 +106,66 @@ int spherometer_command(Args& args, Streams& io) {
                   units::mm(want).c_str(), text::fixed(s.reading(want), 3).c_str());
     io.out << buf;
     return ok;
+}
+
+int measure_command(Args& args, Streams& io) {
+    using units::Kind;
+    auto tape = args.quantity("tape", Kind::length);
+    auto source = args.quantity("source", Kind::length);
+    auto image = args.quantity("image", Kind::length);
+    auto sun = args.quantity("sun", Kind::length);
+    auto to = args.quantity("to", Kind::length);
+    int ways = (tape ? 1 : 0) + (source || image ? 1 : 0) + (sun ? 1 : 0);
+    if (ways != 1) {
+        throw UsageError("give one of --tape, --source with --image, or --sun");
+    }
+    if ((source != std::nullopt) != (image != std::nullopt)) {
+        throw UsageError("--source and --image go together");
+    }
+    Measured m = tape     ? from_tape(*tape, to ? *to : 1)
+                 : source ? from_conjugates(*source, *image, to ? *to : 1)
+                          : from_sun(*sun, to ? *to : 0.1);
+    // a design to compare with is optional: only look for one if something was given for it
+    std::optional<Project> design;
+    std::vector<std::string> rest = args.finish(0, 1);
+    if (!rest.empty()) {
+        design = read_project(rest.front());
+    }
+    char buf[240];
+    std::snprintf(buf, sizeof buf, "radius of curvature %s give or take %s, focal length %s\n",
+                  units::mm(m.curvature).c_str(), units::mm(m.uncertainty).c_str(),
+                  units::mm(m.focal()).c_str());
+    io.out << buf;
+    if (!design) {
+        return ok;
+    }
+    const Mirror& want = design->mirror;
+    double off = m.curvature - want.curvature();
+    std::snprintf(buf, sizeof buf, "f/%s against the f/%s designed, %s %s\n",
+                  text::fixed(m.focal() / want.diameter, 2).c_str(),
+                  text::fixed(want.focal_ratio(), 2).c_str(), units::mm(std::abs(off)).c_str(),
+                  off > 0 ? "long" : "short");
+    io.out << buf;
+    if (std::abs(off) <= m.uncertainty) {
+        io.out << "the difference is inside what the measurement can tell\n";
+        return ok;
+    }
+    if (std::abs(off) <= 0.01 * want.curvature()) {
+        io.out << "within one percent of the design: make the tube to suit\n";
+        return ok;
+    }
+    double go = sagitta_to_go(want, m.curvature);
+    if (go > 0) {
+        std::snprintf(buf, sizeof buf, "grind %s mm deeper at the centre to reach the design\n",
+                      text::fixed(go, 3).c_str());
+    } else {
+        std::snprintf(buf, sizeof buf,
+                      "the curve is %s mm deeper than designed: work tool on top to lengthen it, "
+                      "or redesign the tube for this focal length\n",
+                      text::fixed(-go, 3).c_str());
+    }
+    io.out << buf;
+    return findings;
 }
 
 }  // namespace cl::cli
