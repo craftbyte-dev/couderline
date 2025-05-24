@@ -10,7 +10,7 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 25> commands{{
+constexpr std::array<Command, 26> commands{{
     {"balance", "where a Dobsonian's tube balances, and the bearings that hold it",
      "FILE [--heavier KG]",
      "Weighs the tube from the mirror file's [balance] section, the usual parts placed by the "
@@ -131,6 +131,13 @@ constexpr std::array<Command, 25> commands{{
      "Prints the focal ratio, the radius of curvature and the sagitta grinding cuts, the blank's\n"
      "weight, and how far the conic departs from the sphere. Lengths take units: 6in, 150mm.",
      mirror_command},
+    {"mtf", "the contrast the telescope passes at each scale of detail",
+     "FILE [--obstruction FRACTION] [--rms WAVES] [--steps N] [--json]",
+     "Prints the modulation transfer function from nothing to the cutoff, D over the wavelength: "
+     "the contrast of a clear aperture of the mirror's size, with the diagonal's --obstruction as "
+     "a fraction of the aperture, and with a wavefront error of --rms waves as well, by Shannon's "
+     "rule. --steps sets how many steps there are, 10 unless given.",
+     mtf_command},
     {"profile", "the surface the readings describe, and the zones to work",
      "MIRROR.ini READINGS.csv [--session LABEL] [--out FILE.svg]",
      "Prints each zone's height above the figure wanted, in nanometres after the best refocus, "

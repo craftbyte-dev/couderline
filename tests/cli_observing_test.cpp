@@ -76,3 +76,27 @@ TEST_CASE("the sky as JSON") {
     CHECK(r.out.find("\"kind\": \"sky\",\n  \"dawes\": 0.7611548556") != std::string::npos);
     CHECK(r.out.find("\"throughput\": ") != std::string::npos);
 }
+
+TEST_CASE("the MTF of an obstructed six inch") {
+    auto r = run({"mtf", "--diameter", "6in", "--focal-ratio", "8", "--obstruction", "0.25",
+                  "--rms", "0.05", "--steps", "10"});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out.find("cutoff  per arcsec  clear  obstructed  figured\n") != std::string::npos);
+    CHECK(r.out.find("  0.50       0.672  0.391       0.354    0.327\n") != std::string::npos);
+    CHECK(r.out.find("the cutoff is 1.343 cycles an arcsecond at 550 nm\n") != std::string::npos);
+    CHECK(r.out.find("cost most at 0.30 of the cutoff, detail of 2.48 arcseconds: 0.80") !=
+          std::string::npos);
+}
+
+TEST_CASE("a clear perfect mirror costs nothing, and a rough one is flagged") {
+    auto clear = run({"mtf", "--diameter", "6in", "--focal-ratio", "8"});
+    CHECK(clear.out.find("cost most") == std::string::npos);
+    auto rough = run({"mtf", "--diameter", "6in", "--focal-ratio", "8", "--rms", "0.25"});
+    CHECK(rough.out.find("only a rough guide") != std::string::npos);
+    auto j = run({"mtf", "--diameter", "6in", "--focal-ratio", "8", "--steps", "2", "--json"});
+    CHECK(j.out.find("\"kind\": \"mtf\",\n  \"obstruction\": 0.0,") != std::string::npos);
+    CHECK(run({"mtf", "--diameter", "6in", "--focal-ratio", "8", "--steps", "1"}).status ==
+          cl::cli::usage);
+    CHECK(run({"mtf", "--diameter", "6in", "--focal-ratio", "8", "--obstruction", "1.2"}).status ==
+          cl::cli::failed);
+}

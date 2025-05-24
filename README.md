@@ -113,6 +113,7 @@ this sheet with the readings left blank.
 | `cool` | how long the mirror takes to settle to the night air |
 | `eyepiece` | what an eyepiece shows, or a set to start with |
 | `sky` | resolution, reach, and what the obstruction and coatings cost |
+| `mtf` | the contrast the telescope passes at each scale of detail |
 | `field` | the coma free field, collimation tolerance and depth of focus |
 | `cassegrain` | a two mirror telescope laid out from its primary |
 | `check` | what a mirror maker would query in a design |

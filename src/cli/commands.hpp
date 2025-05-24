@@ -66,6 +66,7 @@ int grind_command(Args& args, Streams& io);
 int mask_command(Args& args, Streams& io);
 int measure_command(Args& args, Streams& io);
 int mirror_command(Args& args, Streams& io);
+int mtf_command(Args& args, Streams& io);
 int profile_command(Args& args, Streams& io);
 int reduce_command(Args& args, Streams& io);
 int ronchi_command(Args& args, Streams& io);

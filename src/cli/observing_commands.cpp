@@ -1,3 +1,4 @@
+#include <cmath>
 #include <cstdio>
 #include <string>
 
@@ -6,6 +7,7 @@
 #include "couderline/coating.hpp"
 #include "couderline/eyepiece.hpp"
 #include "couderline/field.hpp"
+#include "couderline/mtf.hpp"
 #include "couderline/performance.hpp"
 #include "couderline/text.hpp"
 #include "couderline/units.hpp"
@@ -130,6 +132,67 @@ int field_command(Args& args, Streams& io) {
     io.out << buf;
     if (m.focal_ratio() < 4.5) {
         io.out << "a mirror this fast wants a coma corrector for wide fields and cameras\n";
+    }
+    return ok;
+}
+
+int mtf_command(Args& args, Streams& io) {
+    bool as_json = args.flag("json");
+    auto obstruction = args.number("obstruction");
+    auto rms = args.number("rms");
+    auto steps = args.number("steps");
+    Project p = load(args);
+    int n = 10;
+    if (steps) {
+        if (*steps != std::floor(*steps) || *steps < 2 || *steps > 200) {
+            throw UsageError("--steps: a whole number from 2 to 200");
+        }
+        n = static_cast<int>(*steps);
+    }
+    double o = obstruction ? *obstruction : 0;
+    double w = rms ? *rms : 0;
+    auto curve = mtf_curve(p.mirror.diameter, p.wavelength, o, w, n);
+    if (as_json) {
+        json::Value list = json::Value::array();
+        for (const MtfPoint& c : curve) {
+            list.add(json::Value::object()
+                         .put("frequency", c.frequency)
+                         .put("perArcsecond", c.per_arcsecond)
+                         .put("clear", c.clear)
+                         .put("obstructed", c.obstructed)
+                         .put("figured", c.figured));
+        }
+        json::Value v = document("mtf");
+        v.put("obstruction", o).put("rms", w).put("points", list);
+        io.out << v.str();
+        return ok;
+    }
+    text::Table t({"cutoff", "per arcsec", "clear", "obstructed", "figured"});
+    const MtfPoint* worst = &curve.front();
+    for (const MtfPoint& c : curve) {
+        if (c.clear - c.figured > worst->clear - worst->figured) {
+            worst = &c;
+        }
+        t.row({text::fixed(c.frequency, 2), text::fixed(c.per_arcsecond, 3),
+               text::fixed(c.clear, 3), text::fixed(c.obstructed, 3), text::fixed(c.figured, 3)});
+    }
+    io.out << t.str();
+    char buf[240];
+    std::snprintf(buf, sizeof buf, "the cutoff is %s cycles an arcsecond at %s nm\n",
+                  text::fixed(curve.back().per_arcsecond, 3).c_str(),
+                  text::fixed(p.wavelength, 0).c_str());
+    io.out << buf;
+    if (worst->clear - worst->figured > 0.0005) {
+        std::snprintf(buf, sizeof buf,
+                      "the obstruction and the figure cost most at %s of the cutoff, detail of "
+                      "%s arcseconds: %s of the contrast a clear perfect mirror gives\n",
+                      text::fixed(worst->frequency, 2).c_str(),
+                      text::fixed(1 / worst->per_arcsecond, 2).c_str(),
+                      text::fixed(worst->figured / worst->clear, 2).c_str());
+        io.out << buf;
+    }
+    if (w > 0.2) {
+        io.out << "past a fifth of a wave rms Shannon's rule is only a rough guide\n";
     }
     return ok;
 }

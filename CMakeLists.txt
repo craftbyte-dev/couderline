@@ -35,6 +35,7 @@ add_library(couderline_core
   src/mask.cpp
   src/measure.cpp
   src/mirror.cpp
+  src/mtf.cpp
   src/performance.cpp
   src/profile.cpp
   src/progress.cpp
