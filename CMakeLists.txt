@@ -24,6 +24,7 @@ add_library(couderline_core
   src/cell.cpp
   src/check.cpp
   src/coating.cpp
+  src/dew.cpp
   src/diagonal.cpp
   src/drawing.cpp
   src/eyepiece.cpp

@@ -111,6 +111,7 @@ this sheet with the readings left blank.
 | `cell` | the cell a mirror wants and where its points go |
 | `balance` | where a Dobsonian's tube balances, and the bearings that hold it |
 | `cool` | how long the mirror takes to settle to the night air |
+| `dew` | the night's dew point, and the heat that keeps the optics clear |
 | `eyepiece` | what an eyepiece shows, or a set to start with |
 | `sky` | resolution, reach, and what the obstruction and coatings cost |
 | `mtf` | the contrast the telescope passes at each scale of detail |

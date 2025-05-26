@@ -10,7 +10,7 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 26> commands{{
+constexpr std::array<Command, 27> commands{{
     {"balance", "where a Dobsonian's tube balances, and the bearings that hold it",
      "FILE [--heavier KG]",
      "Weighs the tube from the mirror file's [balance] section, the usual parts placed by the "
@@ -70,6 +70,16 @@ constexpr std::array<Command, 26> commands{{
      "grinding, the screen and its tolerances, the tube and diagonal, the cell and cooling, the\n"
      "eyepieces and what it will show.",
      design_command},
+    {"dew", "the night's dew point, and the heat that keeps the optics clear",
+     "--air TEMP --humidity PERCENT [--diagonal LEN] [--finder LEN] [--eyepiece LEN] [--margin "
+     "DIFF] [--volts V]",
+     "Works out the dew point from the air's temperature and relative humidity, the frost point "
+     "below freezing, and whether an optic that sees the sky, or one deep in the tube, will run "
+     "down to it on a clear night. For a --diagonal of a minor axis, a --finder objective or an "
+     "--eyepiece's eye lens of a diameter, gives the watts a heater needs to hold it --margin "
+     "above the dew point, 2 C unless given, and the current at --volts, 12 unless given. Exits 3 "
+     "when something will dew.",
+     dew_command},
     {"diagonal", "the diagonal that lights a field fully",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) --throw MM [--field MM]",
      "Sizes the diagonal for a --throw from its centre to the focus and a --field to light fully "

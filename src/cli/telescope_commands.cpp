@@ -1,12 +1,15 @@
 #include <cmath>
 #include <cstdio>
+#include <optional>
 #include <string>
+#include <vector>
 
 #include "commands.hpp"
 #include "couderline/balance.hpp"
 #include "couderline/cassegrain.hpp"
 #include "couderline/cell.hpp"
 #include "couderline/cli.hpp"
+#include "couderline/dew.hpp"
 #include "couderline/diagonal.hpp"
 #include "couderline/drawing.hpp"
 #include "couderline/error.hpp"
@@ -276,6 +279,83 @@ int balance_command(Args& args, Streams& io) {
         }
     }
     return ok;
+}
+
+int dew_command(Args& args, Streams& io) {
+    using units::Kind;
+    auto air = args.quantity("air", Kind::temperature);
+    auto rh = args.option("humidity");
+    auto diagonal = args.quantity("diagonal", Kind::length);
+    auto finder = args.quantity("finder", Kind::length);
+    auto eyepiece = args.quantity("eyepiece", Kind::length);
+    auto margin = args.option("margin");
+    auto volts = args.number("volts");
+    args.finish(0, 0);
+    if (!air || !rh) {
+        throw UsageError("give the --air temperature and its relative --humidity");
+    }
+    std::string h(text::trim(*rh));
+    if (!h.empty() && h.back() == '%') {
+        h.pop_back();
+    }
+    auto percent = text::number(h);
+    if (!percent) {
+        throw UsageError("--humidity: a percentage, as 85%");
+    }
+    double v = volts ? *volts : 12;
+    if (!(v > 0)) {
+        throw UsageError("--volts: more than nothing");
+    }
+    double m = margin ? difference(*margin) : 2;
+    double dew = dew_point(*air, *percent);
+    double spread = *air - dew;
+    char buf[240];
+    if (spread < 0) {
+        std::snprintf(buf, sizeof buf, "frost point %s C, above the air: frost is forming\n",
+                      text::fixed(dew, 1).c_str());
+    } else {
+        std::snprintf(buf, sizeof buf, "%s point %s C, %s C below the air\n",
+                      dew < 0 ? "frost" : "dew", text::fixed(dew, 1).c_str(),
+                      text::fixed(spread, 1).c_str());
+    }
+    io.out << buf;
+    bool dews = false;
+    struct Part {
+        const char* name;
+        std::optional<double> size;
+        double area;
+        double chill;
+    };
+    std::vector<Part> parts;
+    if (diagonal) {
+        parts.push_back({"diagonal", diagonal, diagonal_area(*diagonal), in_the_tube});
+    }
+    if (finder) {
+        parts.push_back({"finder", finder, lens_area(*finder), sees_the_sky});
+    }
+    if (eyepiece) {
+        parts.push_back({"eyepiece", eyepiece, lens_area(*eyepiece), sees_the_sky});
+    }
+    for (const Part& part : parts) {
+        double w = heater_watts(part.area, *air, dew, m, part.chill);
+        if (w == 0) {
+            std::snprintf(buf, sizeof buf, "%s, %s: stays clear unheated\n", part.name,
+                          units::mm(*part.size).c_str());
+        } else {
+            dews = true;
+            std::snprintf(buf, sizeof buf, "%s, %s: %s W, %s mA at %s V\n", part.name,
+                          units::mm(*part.size).c_str(), text::fixed(w, 2).c_str(),
+                          text::fixed(1000 * w / v, 0).c_str(), text::fixed(v, 0).c_str());
+        }
+        io.out << buf;
+    }
+    if (spread < sees_the_sky + m) {
+        dews = true;
+        io.out << "anything that sees the sky will dew tonight: give it a shield or a heater\n";
+    } else if (spread < in_the_tube + m + 3) {
+        io.out << "close to dewing: watch the finder and the eyepieces as the night cools\n";
+    }
+    return dews ? findings : ok;
 }
 
 }  // namespace cl::cli

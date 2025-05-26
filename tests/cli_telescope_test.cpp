@@ -84,3 +84,36 @@ TEST_CASE("the tube as JSON") {
     CHECK(r.out.find("\"kind\": \"tube\",\n  \"inside\": 202.4,") != std::string::npos);
     CHECK(r.out.find("\"minor\": 38.0,") != std::string::npos);
 }
+
+TEST_CASE("a damp night and the heaters it wants") {
+    auto r =
+        run({"dew", "--air", "8C", "--humidity", "85%", "--diagonal", "38mm", "--finder", "50mm"});
+    CHECK(r.status == cl::cli::findings);
+    CHECK(r.out ==
+          "dew point 5.6 C, 2.4 C below the air\n"
+          "diagonal, 38.0 mm: 0.20 W, 17 mA at 12 V\n"
+          "finder, 50.0 mm: 0.52 W, 43 mA at 12 V\n"
+          "anything that sees the sky will dew tonight: give it a shield or a heater\n");
+}
+
+TEST_CASE("a dry night, a close one and a frosty one") {
+    auto dry = run({"dew", "--air", "12C", "--humidity", "62", "--diagonal", "38mm"});
+    CHECK(dry.status == cl::cli::ok);
+    CHECK(dry.out.find("diagonal, 38.0 mm: stays clear unheated\n") != std::string::npos);
+    auto close = run({"dew", "--air", "12C", "--humidity", "70%"});
+    CHECK(close.out.find("close to dewing") != std::string::npos);
+    auto frost = run({"dew", "--air", "-10C", "--humidity", "95%"});
+    CHECK(frost.out.find("frost point -9.5 C, above the air: frost is forming\n") !=
+          std::string::npos);
+    auto five =
+        run({"dew", "--air", "28F", "--humidity", "90%", "--finder", "30mm", "--volts", "5"});
+    CHECK(five.out.find("finder, 30.0 mm: 0.28 W, 57 mA at 5 V\n") != std::string::npos);
+}
+
+TEST_CASE("dew wants the air and its humidity") {
+    CHECK(run({"dew", "--air", "8C"}).status == cl::cli::usage);
+    CHECK(run({"dew", "--air", "8C", "--humidity", "damp"}).status == cl::cli::usage);
+    CHECK(run({"dew", "--air", "8C", "--humidity", "120%"}).status == cl::cli::failed);
+    CHECK(run({"dew", "--air", "8C", "--humidity", "80%", "--volts", "0"}).status ==
+          cl::cli::usage);
+}
