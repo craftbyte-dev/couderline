@@ -64,6 +64,7 @@ int eyepiece_command(Args& args, Streams& io);
 int field_command(Args& args, Streams& io);
 int glasses_command(Args& args, Streams& io);
 int grind_command(Args& args, Streams& io);
+int lap_command(Args& args, Streams& io);
 int mask_command(Args& args, Streams& io);
 int measure_command(Args& args, Streams& io);
 int mirror_command(Args& args, Streams& io);

@@ -33,6 +33,7 @@ add_library(couderline_core
   src/grinding.cpp
   src/ini.cpp
   src/json.cpp
+  src/lap.cpp
   src/mask.cpp
   src/measure.cpp
   src/mirror.cpp

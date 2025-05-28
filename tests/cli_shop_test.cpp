@@ -1,3 +1,5 @@
+#include <fstream>
+
 #include <catch2/catch_test_macros.hpp>
 
 #include "cli_support.hpp"
@@ -114,4 +116,30 @@ TEST_CASE("measure wants one way of measuring") {
     CHECK(run({"measure", "--tape", "2400", "--sun", "11"}).status == cl::cli::usage);
     CHECK(run({"measure", "--source", "9000"}).status == cl::cli::usage);
     CHECK(run({"measure", "--tape", "0"}).status == cl::cli::failed);
+}
+
+TEST_CASE("a pitch lap for the six inch") {
+    auto mirror = cli_test::scratch("lap.ini", cli_test::six_inch);
+    auto svg = cli_test::scratch("lap.svg", "");
+    auto r = run({"lap", mirror, "--room", "20C", "--out", svg});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out ==
+          "a 152.4 mm lap of 22.0 mm facets with 3.5 mm channels, set off 6.4 mm\n"
+          "19 facets whole and 11 cut at the edge, 71% of the lap\n"
+          "84 g of pitch at 6.0 mm thick; melt half as much again for the pour\n"
+          "for a room at 20 C, Gugolz 64 or a pitch as hard\n"
+          "the lap drawn in " +
+              svg + "\n");
+    std::ifstream drawn(svg);
+    std::string first;
+    std::getline(drawn, first);
+    CHECK(first.rfind("<svg ", 0) == 0);
+}
+
+TEST_CASE("a lap that cannot be cut") {
+    CHECK(run({"lap", "--diameter", "6in", "--focal-ratio", "8", "--facet", "20mm", "--channel",
+               "25mm"})
+              .status == cl::cli::failed);
+    CHECK(run({"lap", "--diameter", "6in", "--focal-ratio", "8", "--room", "70C"}).status ==
+          cl::cli::failed);
 }

@@ -10,7 +10,7 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 27> commands{{
+constexpr std::array<Command, 28> commands{{
     {"balance", "where a Dobsonian's tube balances, and the bearings that hold it",
      "FILE [--heavier KG]",
      "Weighs the tube from the mirror file's [balance] section, the usual parts placed by the "
@@ -118,6 +118,14 @@ constexpr std::array<Command, 27> commands{{
      "ball\n"
      "feet, works it out instead. Exits 3 when the curve is already deeper than wanted.",
      grind_command},
+    {"lap", "the pitch lap: its facets, its pitch and a pattern to cut it by",
+     "FILE [--facet LEN] [--channel LEN] [--pitch LEN] [--room TEMP] [--out FILE.svg]",
+     "Lays out a pitch lap on a tool of the mirror's size: a grid of square facets, a seventh of "
+     "the diameter unless --facet is given, with channels a sixth of a facet unless --channel is "
+     "given, set off from the centre so no channel crosses it. Gives the facets whole and cut, the "
+     "pitch it takes at --pitch thick, 6 mm unless given, and the grade of pitch for a --room of a "
+     "temperature. --out writes the lap at its size as an SVG to print and cut the channels by.",
+     lap_command},
     {"mask", "a Couder screen to print at its size and cut out",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--zones N] [--hole R] [--spread "
      "DEGREES] [--out FILE.svg]",

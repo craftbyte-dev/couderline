@@ -6,6 +6,7 @@
 #include "commands.hpp"
 #include "couderline/cli.hpp"
 #include "couderline/grinding.hpp"
+#include "couderline/lap.hpp"
 #include "couderline/measure.hpp"
 #include "couderline/spherometer.hpp"
 #include "couderline/text.hpp"
@@ -166,6 +167,41 @@ int measure_command(Args& args, Streams& io) {
     }
     io.out << buf;
     return findings;
+}
+
+int lap_command(Args& args, Streams& io) {
+    using units::Kind;
+    auto facet = args.quantity("facet", Kind::length);
+    auto channel = args.quantity("channel", Kind::length);
+    auto pitch = args.quantity("pitch", Kind::length);
+    auto room = args.quantity("room", Kind::temperature);
+    auto out = args.option("out");
+    Project p = load(args);
+    Lap l = lap(p.mirror, facet ? *facet : 0, channel ? *channel : 0, pitch ? *pitch : 6);
+    char buf[240];
+    std::snprintf(buf, sizeof buf, "a %s lap of %s facets with %s channels, set off %s\n",
+                  units::mm(l.diameter).c_str(), units::mm(l.facet).c_str(),
+                  units::mm(l.channel).c_str(), units::mm(l.offset).c_str());
+    io.out << buf;
+    std::snprintf(
+        buf, sizeof buf, "%d facets whole and %d cut at the edge, %s%% of the lap\n", l.whole,
+        l.part,
+        text::fixed(100 * l.area / (3.14159265358979 * l.diameter * l.diameter / 4), 0).c_str());
+    io.out << buf;
+    std::snprintf(buf, sizeof buf,
+                  "%s g of pitch at %s thick; melt half as much again for the pour\n",
+                  text::fixed(l.grams, 0).c_str(), units::mm(l.thickness).c_str());
+    io.out << buf;
+    if (room) {
+        std::snprintf(buf, sizeof buf, "for a room at %s C, Gugolz %d or a pitch as hard\n",
+                      text::fixed(*room, 0).c_str(), pitch_grade(*room));
+        io.out << buf;
+    }
+    if (out) {
+        save(*out, lap_svg(l));
+        io.out << "the lap drawn in " << *out << "\n";
+    }
+    return ok;
 }
 
 }  // namespace cl::cli

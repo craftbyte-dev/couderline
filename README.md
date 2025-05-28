@@ -97,6 +97,7 @@ this sheet with the readings left blank.
 | `mirror` | the geometry, the blank, and what figuring must take off |
 | `sag` | the depth of the surface across the mirror, and its departure from the spheres |
 | `grind` | the schedule of grits from where the curve stands, by a spherometer reading if given |
+| `lap` | the pitch lap: its facets, its pitch and a pattern to cut it by |
 | `spherometer` | a reading as a radius of curvature, or the reading a curve should give |
 | `measure` | a radius of curvature from a tape, a source and its image, or the sun |
 | `zones` | the screen's zones, the reading a perfect mirror gives each, and its tolerance |
