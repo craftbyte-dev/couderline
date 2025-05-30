@@ -1,6 +1,7 @@
 // What holds for every mirror, not just the ones the other tests pick. Each case draws mirrors at
 // random from a fixed seed, so a failure is the same every run and can be looked into.
 
+#include <algorithm>
 #include <cmath>
 #include <random>
 #include <string>
@@ -9,9 +10,14 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
 #include "couderline/cassegrain.hpp"
+#include "couderline/dew.hpp"
 #include "couderline/diagonal.hpp"
 #include "couderline/error.hpp"
+#include "couderline/lap.hpp"
+#include "couderline/measure.hpp"
+#include "couderline/mtf.hpp"
 #include "couderline/reduction.hpp"
+#include "couderline/sag.hpp"
 #include "couderline/spherometer.hpp"
 #include "couderline/text.hpp"
 #include "couderline/tolerance.hpp"
@@ -154,5 +160,111 @@ TEST_CASE("units read back, and numbers print and read back") {
             CHECK_THAT(cl::units::express(base, unit, Kind::length), WithinAbs(v, 1e-6));
         }
         CHECK_THAT(*cl::text::number(cl::text::fixed(v, 9)), WithinAbs(v, 1e-9));
+    }
+}
+
+TEST_CASE("every figure departs from the spheres the way its conic says") {
+    Draw draw;
+    for (int i = 0; i < 300; ++i) {
+        cl::Mirror m = draw.mirror();
+        auto rows = cl::sag_table(m, draw.whole(4, 40));
+        double edge = rows.back().departure;
+        double deepest = 0;
+        for (std::size_t k = 0; k < rows.size(); ++k) {
+            const auto& p = rows[k];
+            // a prolate figure is flatter than its centre's sphere everywhere, the more so
+            // further out
+            CHECK(p.departure >= -1e-15);
+            if (k > 0) {
+                CHECK(p.departure >= rows[k - 1].departure - 1e-15);
+            }
+            deepest = std::max(deepest, std::abs(p.from_best));
+        }
+        CHECK_THAT(rows.front().from_best, WithinAbs(0, 1e-15));
+        CHECK_THAT(rows.back().from_best, WithinAbs(0, 1e-12));
+        CHECK(cl::best_sphere_curvature(m) >= m.curvature() - 1e-9);
+        // a quarter of the edge departure, as near as the table's steps come to the 0.707 zone
+        CHECK(deepest <= edge / 4 * 1.01 + 1e-15);
+    }
+}
+
+TEST_CASE("a source and its image may be swapped, and a deeper curve has less to go") {
+    Draw draw;
+    for (int i = 0; i < 300; ++i) {
+        double u = draw.uniform(500, 60000);
+        double v = draw.uniform(500, 6000);
+        auto a = cl::from_conjugates(u, v, 1);
+        auto b = cl::from_conjugates(v, u, 1);
+        CHECK_THAT(a.curvature, WithinRel(b.curvature, 1e-12));
+        CHECK_THAT(a.uncertainty, WithinRel(b.uncertainty, 1e-12));
+        // the focal length is shorter than either distance
+        CHECK(a.focal() < std::min(u, v));
+        cl::Mirror m = draw.mirror();
+        double R = m.curvature();
+        CHECK_THAT(cl::sagitta_to_go(m, R), WithinAbs(0, 1e-12));
+        CHECK(cl::sagitta_to_go(m, R * 1.05) > 0);
+        CHECK(cl::sagitta_to_go(m, R * 0.95) < 0);
+    }
+}
+
+TEST_CASE("an MTF lies between nothing and one, and falls without an obstruction") {
+    Draw draw;
+    for (int i = 0; i < 200; ++i) {
+        double e = draw.uniform(0, 0.5);
+        double last = 1;
+        for (int k = 1; k <= 50; ++k) {
+            double v = k / 50.0;
+            double clear = cl::mtf(v, 0);
+            double o = cl::mtf(v, e);
+            CHECK(clear <= last + 1e-12);
+            last = clear;
+            CHECK(o >= 0);
+            CHECK(o <= 1);
+            if (v >= (1 + e) / 2) {
+                CHECK_THAT(o, WithinRel(clear / (1 - e * e), 1e-9));
+            }
+            double w = draw.uniform(0, 0.18);
+            CHECK(cl::aberration_factor(v, w) <= 1);
+            CHECK(cl::aberration_factor(v, w) >= 0);
+        }
+    }
+}
+
+TEST_CASE("a dew point rises with the humidity and reads back as it") {
+    Draw draw;
+    for (int i = 0; i < 300; ++i) {
+        double air = draw.uniform(-30, 35);
+        double rh = draw.uniform(5, 99);
+        double d = cl::dew_point(air, rh);
+        CHECK(cl::dew_point(air, rh + 1) > d);
+        CHECK_THAT(cl::humidity(air, d), WithinRel(rh, 1e-9));
+        if (air >= 0) {
+            CHECK(d < air);
+        }
+    }
+}
+
+TEST_CASE("every lap has its centre on pitch and no facets overlapping") {
+    Draw draw;
+    for (int i = 0; i < 100; ++i) {
+        cl::Mirror m = draw.mirror();
+        auto l = cl::lap(m);
+        double disc = 3.14159265358979 * m.radius() * m.radius();
+        CHECK(l.area < disc);
+        CHECK(l.area > 0.4 * disc);
+        bool centre = false;
+        for (std::size_t a = 0; a < l.facets.size(); ++a) {
+            const auto& f = l.facets[a];
+            CHECK(f.inside >= cl::smallest_part);
+            if (std::abs(f.x) < l.facet / 2 && std::abs(f.y) < l.facet / 2) {
+                centre = true;
+            }
+            for (std::size_t b = a + 1; b < l.facets.size(); ++b) {
+                const auto& g = l.facets[b];
+                double apart = std::max(std::abs(f.x - g.x), std::abs(f.y - g.y));
+                CHECK(apart >= l.facet + l.channel - 1e-9);
+            }
+        }
+        CHECK(centre);
     }
 }
