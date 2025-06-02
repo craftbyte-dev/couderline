@@ -7,6 +7,7 @@
 #include "couderline/foucault.hpp"
 #include "couderline/mask.hpp"
 #include "couderline/ronchi.hpp"
+#include "couderline/startest.hpp"
 #include "couderline/text.hpp"
 #include "couderline/tolerance.hpp"
 #include "couderline/units.hpp"
@@ -202,6 +203,37 @@ int worksheet_command(Args& args, Streams& io) {
     io.out << (csv ? blank_readings(p, n, night ? *night : "")
                    : worksheet(p, n, night ? *night : ""));
     return ok;
+}
+
+int startest_command(Args& args, Streams& io) {
+    auto waves = args.number("waves");
+    auto measured = args.number("measured");
+    Project p = load(args);
+    StarTest t = star_test(p.mirror, waves ? *waves : 8, p.wavelength);
+    char buf[240];
+    std::snprintf(buf, sizeof buf, "star test at %s nm, %s waves either side of focus\n",
+                  text::fixed(p.wavelength, 0).c_str(), text::fixed(t.waves, 0).c_str());
+    io.out << buf;
+    std::snprintf(buf, sizeof buf, "rack the focuser %s mm in and %s mm out\n",
+                  text::fixed(t.rack, 2).c_str(), text::fixed(t.rack, 2).c_str());
+    io.out << buf;
+    std::snprintf(buf, sizeof buf, "the disc is %s mm across at the focus, with %d rings\n",
+                  text::fixed(t.disc, 2).c_str(), t.rings);
+    io.out << buf;
+    std::snprintf(buf, sizeof buf, "an eyepiece of about %s mm shows it best, %sx\n",
+                  text::fixed(t.eyepiece, 0).c_str(), text::fixed(t.power, 0).c_str());
+    io.out << buf;
+    if (!measured) {
+        return ok;
+    }
+    std::string sign = spherical_signature(p.mirror, *measured, p.wavelength);
+    if (sign.empty()) {
+        io.out << "a conic of " << text::fixed(*measured, 2)
+               << " is within a quarter wave: the two sides should look alike\n";
+        return ok;
+    }
+    io.out << "a conic of " << text::fixed(*measured, 2) << " is " << sign << "\n";
+    return findings;
 }
 
 }  // namespace cl::cli

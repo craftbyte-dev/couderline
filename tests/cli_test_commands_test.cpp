@@ -44,3 +44,30 @@ TEST_CASE("zones read at their area") {
     CHECK(run({"zones", "--diameter", "6in", "--focal-ratio", "8", "--read-at", "edge"}).status ==
           cl::cli::usage);
 }
+
+TEST_CASE("star testing the six inch") {
+    auto mirror = cli_test::scratch("star.ini", cli_test::six_inch);
+    auto r = run({"startest", mirror});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out ==
+          "star test at 550 nm, 8 waves either side of focus\n"
+          "rack the focuser 2.25 mm in and 2.25 mm out\n"
+          "the disc is 0.28 mm across at the focus, with 8 rings\n"
+          "an eyepiece of about 8 mm shows it best, 152x\n");
+}
+
+TEST_CASE("a star test shows a fast mirror's correction") {
+    auto under =
+        run({"startest", "--diameter", "10in", "--focal-ratio", "4", "--measured", "-0.6"});
+    CHECK(under.status == cl::cli::findings);
+    CHECK(under.out.find("a conic of -0.60 is under corrected by 1.41 waves: inside focus the "
+                         "outer ring is bright") != std::string::npos);
+    auto close = run({"startest", "--diameter", "10in", "--focal-ratio", "4", "--measured", "-0.98",
+                      "--waves", "5"});
+    CHECK(close.status == cl::cli::ok);
+    CHECK(close.out.find("rack the focuser 0.35 mm in") != std::string::npos);
+    CHECK(close.out.find("within a quarter wave: the two sides should look alike") !=
+          std::string::npos);
+    CHECK(run({"startest", "--diameter", "10in", "--focal-ratio", "4", "--waves", "60"}).status ==
+          cl::cli::failed);
+}

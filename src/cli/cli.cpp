@@ -10,7 +10,7 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 28> commands{{
+constexpr std::array<Command, 29> commands{{
     {"balance", "where a Dobsonian's tube balances, and the bearings that hold it",
      "FILE [--heavier KG]",
      "Weighs the tube from the mirror file's [balance] section, the usual parts placed by the "
@@ -209,6 +209,13 @@ constexpr std::array<Command, 28> commands{{
      "the\n"
      "--radius or --focal wanted, prints the reading to grind to.",
      spherometer_command},
+    {"startest", "how to star test the mirror, and what its figure shows there",
+     "FILE [--waves N] [--measured K]",
+     "Says how far to rack the focuser in and out of focus for --waves of defocus on the "
+     "wavefront, 8 unless given, how big the out of focus disc is and how many rings it shows, and "
+     "the eyepiece that shows them well. With the conic --measured on the bench, says how the "
+     "mirror's spherical aberration shows as a difference between the two sides of focus.",
+     startest_command},
     {"tolerance", "how close to its figure a mirror must be",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--zones N] [--hole R] "
      "[--source moving|fixed] [--wavelength NM] [--read-at middle|area]",

@@ -75,6 +75,7 @@ int ronchi_command(Args& args, Streams& io);
 int sag_command(Args& args, Streams& io);
 int sky_command(Args& args, Streams& io);
 int spherometer_command(Args& args, Streams& io);
+int startest_command(Args& args, Streams& io);
 int tolerance_command(Args& args, Streams& io);
 int tube_command(Args& args, Streams& io);
 int worksheet_command(Args& args, Streams& io);
