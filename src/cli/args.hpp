@@ -28,6 +28,10 @@ class Args {
     /// Takes an option that is a plain number.
     std::optional<double> number(std::string_view name);
 
+    /// Takes an option that is a whole number from `least` to `most`. The range is checked before
+    /// the number is made an int, so a huge one is refused rather than wrapped.
+    std::optional<int> whole(std::string_view name, int least, int most);
+
     /// Takes an option that is a quantity of a kind, in its base unit.
     std::optional<double> quantity(std::string_view name, units::Kind kind);
 

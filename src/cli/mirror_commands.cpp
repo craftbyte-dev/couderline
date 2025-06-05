@@ -119,17 +119,10 @@ int check_command(Args& args, Streams& io) {
 
 int sag_command(Args& args, Streams& io) {
     bool as_json = args.flag("json");
-    auto steps = args.number("steps");
+    auto steps = args.whole("steps", 1, 200);
     Project p = load(args);
     const Mirror& m = p.mirror;
-    int n = 10;
-    if (steps) {
-        if (*steps != std::floor(*steps) || *steps < 1 || *steps > 200) {
-            throw UsageError("--steps: a whole number from 1 to 200");
-        }
-        n = static_cast<int>(*steps);
-    }
-    auto rows = sag_table(m, n);
+    auto rows = sag_table(m, steps.value_or(10));
     double best = best_sphere_curvature(m);
     // the wavelength is in nanometres and the surface in millimetres; the wavefront doubles it
     auto waves = [&](double mm) { return 2 * mm * 1e6 / p.wavelength; };

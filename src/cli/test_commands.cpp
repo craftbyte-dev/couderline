@@ -18,7 +18,7 @@ namespace cl::cli {
 /// The screen and tester a command uses: the file's, changed by --zones, --hole, --source and
 /// --wavelength.
 void tester_options(Args& args, Project& p) {
-    auto zones = args.number("zones");
+    auto zones = args.whole("zones", 2, 20);
     auto hole = args.quantity("hole", units::Kind::length);
     auto source = args.option("source");
     auto wavelength = args.quantity("wavelength", units::Kind::wavelength);
@@ -35,10 +35,7 @@ void tester_options(Args& args, Project& p) {
         }
     }
     if (zones || hole) {
-        if (zones && (*zones != static_cast<int>(*zones))) {
-            throw UsageError("--zones takes a whole number");
-        }
-        int n = zones ? static_cast<int>(*zones) : static_cast<int>(p.zones.size());
+        int n = zones ? *zones : static_cast<int>(p.zones.size());
         p.zones = foucault::screen(p.mirror, n, hole ? *hole : 0, at);
     }
     if (source) {
@@ -127,7 +124,7 @@ int ronchi_command(Args& args, Streams& io) {
     auto lpi = args.number("lpi");
     auto offset = args.quantity("offset", units::Kind::length);
     auto out = args.option("out");
-    auto pixels = args.number("pixels");
+    auto pixels = args.whole("pixels", 20, 2000);
     bool strip = args.flag("strip");
     Project p = load(args);
     if (strip) {
@@ -147,11 +144,8 @@ int ronchi_command(Args& args, Streams& io) {
         throw UsageError(
             "give the grating's --offset from the centre of curvature, as -6mm inside");
     }
-    if (pixels && *pixels != static_cast<int>(*pixels)) {
-        throw UsageError("--pixels takes a whole number");
-    }
     ronchi::Grating g{lpi ? *lpi : 100, *offset};
-    std::string svg = ronchi::svg(p.mirror, g, pixels ? static_cast<int>(*pixels) : 240);
+    std::string svg = ronchi::svg(p.mirror, g, pixels.value_or(240));
     char buf[200];
     std::snprintf(
         buf, sizeof buf,
@@ -192,14 +186,11 @@ int tolerance_command(Args& args, Streams& io) {
 }
 
 int worksheet_command(Args& args, Streams& io) {
-    auto readings = args.number("readings");
+    auto readings = args.whole("readings", 1, 9);
     auto night = args.option("night");
     bool csv = args.flag("csv");
     Project p = load_tested(args);
-    if (readings && *readings != static_cast<int>(*readings)) {
-        throw UsageError("--readings takes a whole number");
-    }
-    int n = readings ? static_cast<int>(*readings) : 3;
+    int n = readings.value_or(3);
     io.out << (csv ? blank_readings(p, n, night ? *night : "")
                    : worksheet(p, n, night ? *night : ""));
     return ok;

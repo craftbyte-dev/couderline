@@ -140,18 +140,11 @@ int mtf_command(Args& args, Streams& io) {
     bool as_json = args.flag("json");
     auto obstruction = args.number("obstruction");
     auto rms = args.number("rms");
-    auto steps = args.number("steps");
+    auto steps = args.whole("steps", 2, 200);
     Project p = load(args);
-    int n = 10;
-    if (steps) {
-        if (*steps != std::floor(*steps) || *steps < 2 || *steps > 200) {
-            throw UsageError("--steps: a whole number from 2 to 200");
-        }
-        n = static_cast<int>(*steps);
-    }
     double o = obstruction ? *obstruction : 0;
     double w = rms ? *rms : 0;
-    auto curve = mtf_curve(p.mirror.diameter, p.wavelength, o, w, n);
+    auto curve = mtf_curve(p.mirror.diameter, p.wavelength, o, w, steps.value_or(10));
     if (as_json) {
         json::Value list = json::Value::array();
         for (const MtfPoint& c : curve) {

@@ -42,5 +42,5 @@ TEST_CASE("the worksheet command") {
     auto csv = cli_test::run({"worksheet", mirror, "--csv", "--night", "april"});
     CHECK(csv.out.starts_with("zone,april\n1,\n1,\n1,\n2,\n"));
     CHECK(cli_test::run({"worksheet", mirror, "--readings", "2.5"}).status == cl::cli::usage);
-    CHECK(cli_test::run({"worksheet", mirror, "--readings", "12"}).status == cl::cli::failed);
+    CHECK(cli_test::run({"worksheet", mirror, "--readings", "12"}).status == cl::cli::usage);
 }

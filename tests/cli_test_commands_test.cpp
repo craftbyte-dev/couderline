@@ -30,7 +30,7 @@ TEST_CASE("zones changed on the command line") {
 TEST_CASE("zones asked for wrongly") {
     auto path = cli_test::scratch("zones2.ini", cli_test::six_inch);
     CHECK(run({"zones", path, "--zones", "4.5"}).status == cl::cli::usage);
-    CHECK(run({"zones", path, "--zones", "1"}).status == cl::cli::failed);
+    CHECK(run({"zones", path, "--zones", "1"}).status == cl::cli::usage);
     CHECK(run({"zones", path, "--source", "laser"}).status == cl::cli::usage);
     CHECK(run({"zones", path, "--wavelength", "50"}).status == cl::cli::usage);
 }

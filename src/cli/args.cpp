@@ -1,5 +1,8 @@
 #include "args.hpp"
 
+#include <cmath>
+#include <string>
+
 #include "couderline/error.hpp"
 #include "couderline/text.hpp"
 
@@ -40,6 +43,18 @@ std::optional<double> Args::number(std::string_view name) {
         throw UsageError("--" + std::string(name) + " takes a number, not " + *value);
     }
     return v;
+}
+
+std::optional<int> Args::whole(std::string_view name, int least, int most) {
+    auto v = number(name);
+    if (!v) {
+        return std::nullopt;
+    }
+    if (!(*v >= least && *v <= most) || *v != std::floor(*v)) {
+        throw UsageError("--" + std::string(name) + ": a whole number from " +
+                         std::to_string(least) + " to " + std::to_string(most));
+    }
+    return static_cast<int>(*v);
 }
 
 std::optional<double> Args::quantity(std::string_view name, units::Kind kind) {

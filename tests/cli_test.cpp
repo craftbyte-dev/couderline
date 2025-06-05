@@ -97,3 +97,23 @@ TEST_CASE("a sag table as JSON, and steps it refuses") {
     CHECK(run({"sag", "--diameter", "6in", "--focal-ratio", "8", "--steps", "0"}).status ==
           cl::cli::usage);
 }
+
+TEST_CASE("a whole number option is checked before it is made a whole number") {
+    // a number past what an int holds is refused, not wrapped round to something else
+    for (const char* huge : {"1e20", "3e9", "-3e9", "nan"}) {
+        auto zones = run({"zones", "--diameter", "6in", "--focal-ratio", "8", "--zones", huge});
+        CHECK(zones.status == cl::cli::usage);
+        // nan is not a number at all, and is refused as one before its range is looked at
+        CHECK(zones.err.find(std::string(huge) == "nan"
+                                 ? "--zones takes a number, not nan"
+                                 : "--zones: a whole number from 2 to 20") != std::string::npos);
+        CHECK(run({"cell", "--diameter", "6in", "--focal-ratio", "8", "--points", huge}).status ==
+              cl::cli::usage);
+        CHECK(run({"ronchi", "--diameter", "6in", "--focal-ratio", "8", "--pixels", huge}).status ==
+              cl::cli::usage);
+    }
+    CHECK(run({"zones", "--diameter", "6in", "--focal-ratio", "8", "--zones", "5.5"}).status ==
+          cl::cli::usage);
+    CHECK(run({"zones", "--diameter", "6in", "--focal-ratio", "8", "--zones", "20"}).status ==
+          cl::cli::ok);
+}

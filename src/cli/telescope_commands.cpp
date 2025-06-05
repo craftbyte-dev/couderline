@@ -107,16 +107,13 @@ int diagonal_command(Args& args, Streams& io) {
 }
 
 int cell_command(Args& args, Streams& io) {
-    auto points = args.number("points");
+    auto points = args.whole("points", 3, 27);
     auto out = args.option("out");
     Project p = load(args);
     const Mirror& m = p.mirror;
     Cell c = cell_for(m);
     if (points) {
-        if (*points != static_cast<int>(*points)) {
-            throw UsageError("--points takes a whole number");
-        }
-        c.points = static_cast<int>(*points);
+        c.points = *points;
         c.layout = cell_layout(m, c.points);
     }
     char buf[240];
