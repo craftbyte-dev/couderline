@@ -12,7 +12,7 @@ TEST_CASE("an object keeps its keys in order") {
     Value v = Value::object();
     v.put("mirror", "Garden six").put("diameter", 152.4).put("zones", 5).put("done", false);
     CHECK(v.str() ==
-          "{\n  \"mirror\": \"Garden six\",\n  \"diameter\": 152.4,\n  \"zones\": 5.0,\n"
+          "{\n  \"mirror\": \"Garden six\",\n  \"diameter\": 152.4,\n  \"zones\": 5,\n"
           "  \"done\": false\n}\n");
     v.put("diameter", 150.0);
     CHECK(v.str().find("\"mirror\": \"Garden six\",\n  \"diameter\": 150.0") != std::string::npos);
@@ -35,4 +35,10 @@ TEST_CASE("what JSON cannot hold") {
     CHECK(cl::json::quote("a \"b\"\n\\\x01") == "\"a \\\"b\\\"\\n\\\\\\u0001\"");
     CHECK_THROWS_AS(Value::array().put("k", 1), cl::InputError);
     CHECK_THROWS_AS(Value::object().add(1), cl::InputError);
+}
+
+TEST_CASE("a count is written as a count, a whole double with its point") {
+    auto v = cl::json::Value::array();
+    v.add(19).add(19.0).add(-3).add(0);
+    CHECK(v.str() == "[\n  19,\n  19.0,\n  -3,\n  0\n]\n");
 }

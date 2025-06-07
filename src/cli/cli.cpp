@@ -72,7 +72,7 @@ constexpr std::array<Command, 29> commands{{
      design_command},
     {"dew", "the night's dew point, and the heat that keeps the optics clear",
      "--air TEMP --humidity PERCENT [--diagonal LEN] [--finder LEN] [--eyepiece LEN] [--margin "
-     "DIFF] [--volts V]",
+     "DIFF] [--volts V] [--json]",
      "Works out the dew point from the air's temperature and relative humidity, the frost point "
      "below freezing, and whether an optic that sees the sky, or one deep in the tube, will run "
      "down to it on a clear night. For a --diagonal of a minor axis, a --finder objective or an "
@@ -119,7 +119,7 @@ constexpr std::array<Command, 29> commands{{
      "feet, works it out instead. Exits 3 when the curve is already deeper than wanted.",
      grind_command},
     {"lap", "the pitch lap: its facets, its pitch and a pattern to cut it by",
-     "FILE [--facet LEN] [--channel LEN] [--pitch LEN] [--room TEMP] [--out FILE.svg]",
+     "FILE [--facet LEN] [--channel LEN] [--pitch LEN] [--room TEMP] [--out FILE.svg] [--json]",
      "Lays out a pitch lap on a tool of the mirror's size: a grid of square facets, a seventh of "
      "the diameter unless --facet is given, with channels a sixth of a facet unless --channel is "
      "given, set off from the centre so no channel crosses it. Gives the facets whole and cut, the "
@@ -135,7 +135,7 @@ constexpr std::array<Command, 29> commands{{
      "window reaches above and below the line through the centre, 12 degrees unless given.",
      mask_command},
     {"measure", "a radius of curvature from a tape, a source and its image, or the sun",
-     "[FILE] (--tape LEN | --source LEN --image LEN | --sun LEN) [--to LEN]",
+     "[FILE] (--tape LEN | --source LEN --image LEN | --sun LEN) [--to LEN] [--json]",
      "Works out the radius of curvature and focal length from what was measured on the bench: "
      "--tape, the distance from the face to the knife at the null of a moving source; --source and "
      "--image, a source and the sharp image of it, each from the face; or --sun, the diameter of "
@@ -210,7 +210,7 @@ constexpr std::array<Command, 29> commands{{
      "--radius or --focal wanted, prints the reading to grind to.",
      spherometer_command},
     {"startest", "how to star test the mirror, and what its figure shows there",
-     "FILE [--waves N] [--measured K]",
+     "FILE [--waves N] [--measured K] [--json]",
      "Says how far to rack the focuser in and out of focus for --waves of defocus on the "
      "wavefront, 8 unless given, how big the out of focus disc is and how many rings it shows, and "
      "the eyepiece that shows them well. With the conic --measured on the bench, says how the "

@@ -20,7 +20,7 @@ Value Value::array() {
 }
 
 Value::Value(double number) : kind_(Kind::number), number_(number) {}
-Value::Value(int number) : kind_(Kind::number), number_(number) {}
+Value::Value(int number) : kind_(Kind::integer), number_(number) {}
 Value::Value(bool flag) : kind_(Kind::flag), flag_(flag) {}
 Value::Value(std::string text) : kind_(Kind::text), text_(std::move(text)) {}
 Value::Value(const char* text) : kind_(Kind::text), text_(text) {}
@@ -89,6 +89,10 @@ void Value::write(std::string& out, int depth) const {
         case Kind::text:
             out += quote(text_);
             return;
+        case Kind::integer: {
+            out += std::to_string(static_cast<long long>(number_));
+            return;
+        }
         case Kind::number: {
             if (!std::isfinite(number_)) {
                 out += "null";

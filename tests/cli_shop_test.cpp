@@ -143,3 +143,15 @@ TEST_CASE("a lap that cannot be cut") {
     CHECK(run({"lap", "--diameter", "6in", "--focal-ratio", "8", "--room", "70C"}).status ==
           cl::cli::failed);
 }
+
+TEST_CASE("a measurement and a lap as JSON") {
+    auto mirror = cli_test::scratch("measurej.ini", cli_test::six_inch);
+    auto m = run({"measure", mirror, "--tape", "2470", "--json"});
+    CHECK(m.status == cl::cli::ok);
+    CHECK(m.out.find("\"curvature\": 2470.0,\n  \"uncertainty\": 1.0,\n  \"focal\": 1235.0,\n"
+                     "  \"designed\": 2438.4,\n  \"off\": 31.6,") != std::string::npos);
+    auto l = run({"lap", mirror, "--room", "15C", "--json"});
+    CHECK(l.out.find("\"whole\": 19,\n  \"cut\": 11,") != std::string::npos);
+    CHECK(l.out.find("\"gugolz\": 55,\n  \"facets\": [\n    {\n      \"x\": ") !=
+          std::string::npos);
+}

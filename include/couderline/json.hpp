@@ -9,7 +9,8 @@
 namespace cl::json {
 
 /// A JSON value built up in memory and written out with two space indents. Objects keep their
-/// keys in the order they were put. A number that is not finite is written as null.
+/// keys in the order they were put. A number that is not finite is written as null. A double is
+/// always written with a point, as 19.0, and an int never is, so a count reads as a count.
 class Value {
   public:
     static Value object();
@@ -28,7 +29,7 @@ class Value {
     std::string str() const;
 
   private:
-    enum class Kind { null, number, flag, text, object, array };
+    enum class Kind { null, number, integer, flag, text, object, array };
     Value() = default;
     void write(std::string& out, int depth) const;
 

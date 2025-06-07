@@ -116,6 +116,7 @@ int measure_command(Args& args, Streams& io) {
     auto image = args.quantity("image", Kind::length);
     auto sun = args.quantity("sun", Kind::length);
     auto to = args.quantity("to", Kind::length);
+    bool as_json = args.flag("json");
     int ways = (tape ? 1 : 0) + (source || image ? 1 : 0) + (sun ? 1 : 0);
     if (ways != 1) {
         throw UsageError("give one of --tape, --source with --image, or --sun");
@@ -131,6 +132,18 @@ int measure_command(Args& args, Streams& io) {
     std::vector<std::string> rest = args.finish(0, 1);
     if (!rest.empty()) {
         design = read_project(rest.front());
+    }
+    if (as_json) {
+        json::Value v = document("measure");
+        v.put("curvature", m.curvature).put("uncertainty", m.uncertainty).put("focal", m.focal());
+        if (design) {
+            const Mirror& want = design->mirror;
+            v.put("designed", want.curvature())
+                .put("off", m.curvature - want.curvature())
+                .put("sagittaToGo", sagitta_to_go(want, m.curvature));
+        }
+        io.out << v.str();
+        return ok;
     }
     char buf[240];
     std::snprintf(buf, sizeof buf, "radius of curvature %s give or take %s, focal length %s\n",
@@ -176,8 +189,33 @@ int lap_command(Args& args, Streams& io) {
     auto pitch = args.quantity("pitch", Kind::length);
     auto room = args.quantity("room", Kind::temperature);
     auto out = args.option("out");
+    bool as_json = args.flag("json");
     Project p = load(args);
     Lap l = lap(p.mirror, facet ? *facet : 0, channel ? *channel : 0, pitch ? *pitch : 6);
+    if (as_json) {
+        json::Value facets = json::Value::array();
+        for (const Facet& f : l.facets) {
+            facets.add(json::Value::object().put("x", f.x).put("y", f.y).put("inside", f.inside));
+        }
+        json::Value v = document("lap");
+        v.put("diameter", l.diameter)
+            .put("facet", l.facet)
+            .put("channel", l.channel)
+            .put("offset", l.offset)
+            .put("whole", l.whole)
+            .put("cut", l.part)
+            .put("area", l.area)
+            .put("grams", l.grams);
+        if (room) {
+            v.put("gugolz", pitch_grade(*room));
+        }
+        v.put("facets", facets);
+        if (out) {
+            save(*out, lap_svg(l));
+        }
+        io.out << v.str();
+        return ok;
+    }
     char buf[240];
     std::snprintf(buf, sizeof buf, "a %s lap of %s facets with %s channels, set off %s\n",
                   units::mm(l.diameter).c_str(), units::mm(l.facet).c_str(),

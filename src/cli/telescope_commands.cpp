@@ -287,6 +287,7 @@ int dew_command(Args& args, Streams& io) {
     auto eyepiece = args.quantity("eyepiece", Kind::length);
     auto margin = args.option("margin");
     auto volts = args.number("volts");
+    bool as_json = args.flag("json");
     args.finish(0, 0);
     if (!air || !rh) {
         throw UsageError("give the --air temperature and its relative --humidity");
@@ -306,6 +307,24 @@ int dew_command(Args& args, Streams& io) {
     double m = margin ? difference(*margin) : 2;
     double dew = dew_point(*air, *percent);
     double spread = *air - dew;
+    if (as_json) {
+        json::Value parts = json::Value::array();
+        auto add = [&](const char* name, std::optional<double> size, double area, double chill) {
+            if (size) {
+                parts.add(json::Value::object()
+                              .put("part", name)
+                              .put("size", *size)
+                              .put("watts", heater_watts(area, *air, dew, m, chill)));
+            }
+        };
+        add("diagonal", diagonal, diagonal ? diagonal_area(*diagonal) : 0, in_the_tube);
+        add("finder", finder, finder ? lens_area(*finder) : 0, sees_the_sky);
+        add("eyepiece", eyepiece, eyepiece ? lens_area(*eyepiece) : 0, sees_the_sky);
+        json::Value doc = document("dew");
+        doc.put("air", *air).put("dewPoint", dew).put("frost", dew < 0).put("parts", parts);
+        io.out << doc.str();
+        return spread < sees_the_sky + m ? findings : ok;
+    }
     char buf[240];
     if (spread < 0) {
         std::snprintf(buf, sizeof buf, "frost point %s C, above the air: frost is forming\n",

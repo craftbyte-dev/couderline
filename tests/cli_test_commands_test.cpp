@@ -71,3 +71,12 @@ TEST_CASE("a star test shows a fast mirror's correction") {
     CHECK(run({"startest", "--diameter", "10in", "--focal-ratio", "4", "--waves", "60"}).status ==
           cl::cli::failed);
 }
+
+TEST_CASE("a star test as JSON") {
+    auto r = run(
+        {"startest", "--diameter", "10in", "--focal-ratio", "4", "--measured", "-0.6", "--json"});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out.find("\"rack\": 0.5632,\n  \"disc\": 0.1408,\n  \"rings\": 8,") !=
+          std::string::npos);
+    CHECK(r.out.find("\"signature\": \"under corrected by 1.41 waves") != std::string::npos);
+}

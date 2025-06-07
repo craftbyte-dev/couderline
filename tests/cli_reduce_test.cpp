@@ -77,7 +77,7 @@ TEST_CASE("a reduction as JSON") {
     CHECK(r.out.starts_with("{\n  \"generator\": \"couderline "));
     CHECK(r.out.find("\"kind\": \"reduction\",\n  \"session\": \"half way\",\n  \"conic\": -0.5") !=
           std::string::npos);
-    CHECK(r.out.find("\"zonesOut\": [\n    5.0\n  ]") != std::string::npos);
+    CHECK(r.out.find("\"zonesOut\": [\n    5\n  ]") != std::string::npos);
     CHECK(r.out.find("\"advice\": \"undercorrected") != std::string::npos);
 }
 

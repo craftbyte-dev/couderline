@@ -117,3 +117,10 @@ TEST_CASE("dew wants the air and its humidity") {
     CHECK(run({"dew", "--air", "8C", "--humidity", "80%", "--volts", "0"}).status ==
           cl::cli::usage);
 }
+
+TEST_CASE("the dew point as JSON") {
+    auto r = run({"dew", "--air", "8C", "--humidity", "85%", "--finder", "50mm", "--json"});
+    CHECK(r.status == cl::cli::findings);
+    CHECK(r.out.find("\"dewPoint\": 5.630143742,\n  \"frost\": false,\n  \"parts\": [\n    {\n"
+                     "      \"part\": \"finder\",\n      \"size\": 50.0,") != std::string::npos);
+}

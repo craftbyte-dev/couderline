@@ -199,8 +199,23 @@ int worksheet_command(Args& args, Streams& io) {
 int startest_command(Args& args, Streams& io) {
     auto waves = args.number("waves");
     auto measured = args.number("measured");
+    bool as_json = args.flag("json");
     Project p = load(args);
     StarTest t = star_test(p.mirror, waves ? *waves : 8, p.wavelength);
+    if (as_json) {
+        json::Value v = document("startest");
+        v.put("waves", t.waves)
+            .put("rack", t.rack)
+            .put("disc", t.disc)
+            .put("rings", t.rings)
+            .put("eyepiece", t.eyepiece)
+            .put("power", t.power);
+        if (measured) {
+            v.put("signature", spherical_signature(p.mirror, *measured, p.wavelength));
+        }
+        io.out << v.str();
+        return ok;
+    }
     char buf[240];
     std::snprintf(buf, sizeof buf, "star test at %s nm, %s waves either side of focus\n",
                   text::fixed(p.wavelength, 0).c_str(), text::fixed(t.waves, 0).c_str());
