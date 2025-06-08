@@ -10,7 +10,15 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 29> commands{{
+constexpr std::array<Command, 30> commands{{
+    {"astigmatism", "astigmatism from the null on two diameters, and whose it is",
+     "FILE --difference LEN [--turned LEN] [--json]",
+     "Works out the astigmatism from the --difference in where the knife nulls one diameter of the "
+     "mirror and the diameter across it, read with the tester's source. Read it again with the "
+     "mirror turned a quarter turn on its stand and give that as --turned: the mirror's own "
+     "astigmatism turns with it and the stand's or the tester's does not, so the two are told "
+     "apart. Exits 3 past a quarter wave.",
+     astigmatism_command},
     {"balance", "where a Dobsonian's tube balances, and the bearings that hold it",
      "FILE [--heavier KG]",
      "Weighs the tube from the mirror file's [balance] section, the usual parts placed by the "

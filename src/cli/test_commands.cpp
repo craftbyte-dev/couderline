@@ -3,6 +3,7 @@
 #include <string>
 
 #include "commands.hpp"
+#include "couderline/astigmatism.hpp"
 #include "couderline/cli.hpp"
 #include "couderline/foucault.hpp"
 #include "couderline/mask.hpp"
@@ -240,6 +241,66 @@ int startest_command(Args& args, Streams& io) {
     }
     io.out << "a conic of " << text::fixed(*measured, 2) << " is " << sign << "\n";
     return findings;
+}
+
+int astigmatism_command(Args& args, Streams& io) {
+    auto difference = args.quantity("difference", units::Kind::length);
+    auto turned = args.quantity("turned", units::Kind::length);
+    bool as_json = args.flag("json");
+    Project p = load(args);
+    if (!difference) {
+        throw UsageError("give the --difference in the null between the two diameters");
+    }
+    Astigmatism a = astigmatism(p.mirror, *difference, p.source, turned);
+    double wave = p.wavelength * 1e-6;
+    double tolerance = astigmatism_tolerance(p.mirror, p.wavelength);
+    bool past = a.pv > rayleigh * wave;
+    if (as_json) {
+        json::Value v = document("astigmatism");
+        v.put("difference", a.difference)
+            .put("pv", a.pv / wave)
+            .put("rms", a.rms / wave)
+            .put("tolerance", tolerance);
+        if (a.mirror) {
+            v.put("mirror", *a.mirror).put("stand", *a.stand);
+        }
+        io.out << v.str();
+        return past ? findings : ok;
+    }
+    char buf[240];
+    std::snprintf(buf, sizeof buf,
+                  "%s mm between the diameters at the centre of curvature, a %s source\n",
+                  text::fixed(std::abs(a.difference), 2).c_str(),
+                  p.source == foucault::Source::moving ? "moving" : "fixed");
+    io.out << buf;
+    std::snprintf(buf, sizeof buf,
+                  "astigmatism of %s waves peak to valley, %s rms, at %s nm; a quarter wave is "
+                  "%s mm\n",
+                  text::fixed(a.pv / wave, 2).c_str(), text::fixed(a.rms / wave, 3).c_str(),
+                  text::fixed(p.wavelength, 0).c_str(), text::fixed(tolerance, 2).c_str());
+    io.out << buf;
+    if (a.mirror) {
+        std::snprintf(buf, sizeof buf,
+                      "turned a quarter turn: the mirror's %s mm, the stand's %s mm\n",
+                      text::fixed(std::abs(*a.mirror), 2).c_str(),
+                      text::fixed(std::abs(*a.stand), 2).c_str());
+        io.out << buf;
+        if (std::abs(*a.mirror) >= std::abs(*a.stand)) {
+            io.out << "most of it is the mirror's own";
+            io.out << (astigmatism_pv(p.mirror, *a.mirror) > rayleigh * wave
+                           ? ": work it out with long strokes across the low diameter\n"
+                           : ", and within a quarter wave\n");
+        } else {
+            io.out << "most of it is the stand's or the tester's: look at the sling, the cell "
+                      "and the eye before the glass\n";
+        }
+    } else if (past) {
+        io.out << "past Rayleigh's quarter wave: read it again with the mirror turned a quarter "
+                  "turn to see whose it is\n";
+    } else {
+        io.out << "within Rayleigh's quarter wave\n";
+    }
+    return past ? findings : ok;
 }
 
 }  // namespace cl::cli

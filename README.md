@@ -106,6 +106,7 @@ this sheet with the readings left blank.
 | `reduce` | a night's readings reduced to the conic, the wavefront and what to do next |
 | `profile` | the surface the readings describe, and the zones to work |
 | `ronchi` | the ronchigram a grating shows, to compare with the glass |
+| `astigmatism` | astigmatism from the null on two diameters, and whose it is |
 | `startest` | how to star test the mirror, and what its figure shows there |
 | `tolerance` | how close to its figure the mirror must be |
 | `tube` | a Newtonian's tube laid out round the mirror and focuser |

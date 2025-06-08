@@ -80,3 +80,30 @@ TEST_CASE("a star test as JSON") {
           std::string::npos);
     CHECK(r.out.find("\"signature\": \"under corrected by 1.41 waves") != std::string::npos);
 }
+
+TEST_CASE("astigmatism within a quarter wave, and past it") {
+    auto mirror = cli_test::scratch("astig.ini", cli_test::six_inch);
+    auto small = run({"astigmatism", mirror, "--difference", "0.1"});
+    CHECK(small.status == cl::cli::ok);
+    CHECK(small.out ==
+          "0.10 mm between the diameters at the centre of curvature, a moving source\n"
+          "astigmatism of 0.18 waves peak to valley, 0.036 rms, at 550 nm; a quarter "
+          "wave is 0.14 mm\n"
+          "within Rayleigh's quarter wave\n");
+    auto large = run({"astigmatism", mirror, "--difference", "0.3"});
+    CHECK(large.status == cl::cli::findings);
+    CHECK(large.out.find("read it again with the mirror turned a quarter turn") !=
+          std::string::npos);
+}
+
+TEST_CASE("turning the mirror says whose the astigmatism is") {
+    auto mirror = cli_test::scratch("astig2.ini", cli_test::six_inch);
+    auto own = run({"astigmatism", mirror, "--difference", "0.3", "--turned", "-0.25"});
+    CHECK(own.out.find("the mirror's 0.28 mm, the stand's 0.02 mm\n"
+                       "most of it is the mirror's own: work it out") != std::string::npos);
+    auto stand = run({"astigmatism", mirror, "--difference", "0.3", "--turned", "0.2"});
+    CHECK(stand.out.find("most of it is the stand's or the tester's") != std::string::npos);
+    auto j = run({"astigmatism", mirror, "--difference", "0.3", "--turned", "0.2", "--json"});
+    CHECK(j.out.find("\"mirror\": 0.05,\n  \"stand\": 0.25\n") != std::string::npos);
+    CHECK(run({"astigmatism", mirror}).status == cl::cli::usage);
+}

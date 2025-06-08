@@ -10,6 +10,7 @@ list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 include(Catch)
 
 add_executable(couderline_tests
+  astigmatism_test.cpp
   balance_test.cpp
   cassegrain_test.cpp
   cell_test.cpp

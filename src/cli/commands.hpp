@@ -51,6 +51,7 @@ const foucault::Session& pick_session(const std::vector<foucault::Session>& sess
                                       const std::optional<std::string>& label,
                                       const std::string& sheet);
 
+int astigmatism_command(Args& args, Streams& io);
 int balance_command(Args& args, Streams& io);
 int cassegrain_command(Args& args, Streams& io);
 int cell_command(Args& args, Streams& io);
