@@ -1,10 +1,12 @@
 #include <cmath>
 #include <cstdio>
 #include <string>
+#include <vector>
 
 #include "commands.hpp"
 #include "couderline/check.hpp"
 #include "couderline/cli.hpp"
+#include "couderline/library.hpp"
 #include "couderline/mirror.hpp"
 #include "couderline/report.hpp"
 #include "couderline/sag.hpp"
@@ -170,6 +172,69 @@ int sag_command(Args& args, Streams& io) {
         out << "the surface is the sphere: there is nothing to figure\n";
     }
     return ok;
+}
+
+int library_command(Args& args, Streams& io) {
+    bool as_json = args.flag("json");
+    auto words = args.finish(1, 1);
+    auto shelf = library(words.front());
+    bool trouble = false;
+    for (const Entry& e : shelf) {
+        trouble = trouble || !e.project || e.warnings > 0;
+    }
+    if (as_json) {
+        json::Value list = json::Value::array();
+        for (const Entry& e : shelf) {
+            json::Value item = json::Value::object();
+            item.put("path", e.path);
+            if (e.project) {
+                const Mirror& m = e.project->mirror;
+                item.put("name", e.project->name)
+                    .put("diameter", m.diameter)
+                    .put("focalRatio", m.focal_ratio())
+                    .put("conic", m.conic)
+                    .put("glass", m.glass)
+                    .put("warnings", e.warnings)
+                    .put("notes", e.notes);
+            } else {
+                item.put("error", e.error);
+            }
+            list.add(item);
+        }
+        json::Value v = document("library");
+        v.put("mirrors", list);
+        io.out << v.str();
+        return trouble ? findings : ok;
+    }
+    if (shelf.empty()) {
+        io.out << "no mirror files in " << words.front() << "\n";
+        return ok;
+    }
+    text::Table t({"file", "mirror", "f/", "conic", "glass", "checked"});
+    std::vector<std::string> errors;
+    for (const Entry& e : shelf) {
+        if (!e.project) {
+            t.row({e.path, "", "", "", "", "cannot be read"});
+            errors.push_back(e.path + ": " + e.error);
+            continue;
+        }
+        const Mirror& m = e.project->mirror;
+        std::string checked = e.warnings == 0 && e.notes == 0 ? "nothing to query" : "";
+        if (e.warnings > 0) {
+            checked = std::to_string(e.warnings) + (e.warnings == 1 ? " warning" : " warnings");
+        }
+        if (e.notes > 0) {
+            checked += (checked.empty() ? "" : ", ") + std::to_string(e.notes) +
+                       (e.notes == 1 ? " note" : " notes");
+        }
+        t.row({e.path, units::mm(m.diameter), text::fixed(m.focal_ratio(), 1),
+               text::fixed(m.conic, 2), m.glass, checked});
+    }
+    io.out << t.str();
+    for (const std::string& line : errors) {
+        io.out << line << "\n";
+    }
+    return trouble ? findings : ok;
 }
 
 }  // namespace cl::cli

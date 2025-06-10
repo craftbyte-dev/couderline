@@ -37,6 +37,7 @@ add_executable(couderline_tests
   ini_test.cpp
   json_test.cpp
   lap_test.cpp
+  library_test.cpp
   mask_test.cpp
   measure_test.cpp
   mirror_test.cpp

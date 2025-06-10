@@ -10,7 +10,7 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 30> commands{{
+constexpr std::array<Command, 31> commands{{
     {"astigmatism", "astigmatism from the null on two diameters, and whose it is",
      "FILE --difference LEN [--turned LEN] [--json]",
      "Works out the astigmatism from the --difference in where the knife nulls one diameter of the "
@@ -134,6 +134,12 @@ constexpr std::array<Command, 30> commands{{
      "pitch it takes at --pitch thick, 6 mm unless given, and the grade of pitch for a --room of a "
      "temperature. --out writes the lap at its size as an SVG to print and cut the channels by.",
      lap_command},
+    {"library", "every mirror file in a folder, and what a check of each finds", "FOLDER [--json]",
+     "Lists the mirror files under a folder and the folders in it: each mirror's size, focal "
+     "ratio, conic and glass, and how many warnings and notes the check command would give it. A "
+     "file that cannot be read is listed with why. Exits 3 when any file has a warning or cannot "
+     "be read.",
+     library_command},
     {"mask", "a Couder screen to print at its size and cut out",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--zones N] [--hole R] [--spread "
      "DEGREES] [--out FILE.svg]",
