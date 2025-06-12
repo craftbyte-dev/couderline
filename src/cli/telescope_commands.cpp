@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <optional>
@@ -13,6 +14,7 @@
 #include "couderline/diagonal.hpp"
 #include "couderline/drawing.hpp"
 #include "couderline/error.hpp"
+#include "couderline/rocker.hpp"
 #include "couderline/text.hpp"
 #include "couderline/thermal.hpp"
 #include "couderline/tube.hpp"
@@ -372,6 +374,65 @@ int dew_command(Args& args, Streams& io) {
         io.out << "close to dewing: watch the finder and the eyepieces as the night cools\n";
     }
     return dews ? findings : ok;
+}
+
+int rocker_command(Args& args, Streams& io) {
+    auto bearing = args.quantity("bearing", units::Kind::length);
+    auto rocker_kg = args.quantity("rocker", units::Kind::mass);
+    auto pads = args.quantity("pads", units::Kind::length);
+    auto azimuth_friction = args.number("azimuth-friction");
+    Project p = load(args);
+    if (p.parts.empty()) {
+        throw UsageError("the mirror file has no [balance] section to weigh the tube by");
+    }
+    auto parts = placed_parts(p);
+    Balance b = balance(parts);
+    Tube tube = layout(p.mirror, p.tube);
+    double lever = p.tube.cell + tube.mirror_to_diagonal - b.centre;
+    if (!(lever > 0)) {
+        throw DesignError("the tube balances above its eyepiece: there is no lever to push by");
+    }
+    // bearings big enough to hold the heavier eyepiece, unless they are too big to build round
+    // the tube, as the balance command says; then the tube's own radius, a usual size
+    double radius = tube.outside / 2;
+    if (bearing) {
+        radius = *bearing;
+    } else if (p.heavier > 0) {
+        double holding = bearing_radius(b.kg, p.heavier, lever, p.friction);
+        if (holding <= 0.75 * tube.outside) {
+            radius = std::max(holding, radius);
+        }
+    }
+    double box = rocker_kg ? *rocker_kg : 0.6 * b.kg;
+    double az = azimuth_friction ? *azimuth_friction : 0.1;
+    // the pads that match the motions, then the motions on the pads given or on those
+    Rocker matched = rocker(b.kg, box, radius, lever, 1, p.friction, az);
+    double at = pads ? *pads : matched.matched_pads;
+    Rocker r = rocker(b.kg, box, radius, lever, at, p.friction, az);
+    char buf[240];
+    std::snprintf(buf, sizeof buf,
+                  "a %s kg tube on %s mm bearings, its eyepiece %s mm out, in a %s kg rocker box\n",
+                  text::fixed(b.kg, 1).c_str(), text::fixed(radius, 0).c_str(),
+                  text::fixed(lever, 0).c_str(), text::fixed(box, 1).c_str());
+    io.out << buf;
+    text::Table t({"altitude", "push up, N", "push round, N"});
+    for (const Motion& m : r.motions) {
+        t.row({text::fixed(m.altitude, 0), text::fixed(m.up, 2), text::fixed(m.round, 2)});
+    }
+    io.out << "with the azimuth pads at " << text::fixed(at, 0) << " mm\n" << t.str();
+    std::snprintf(buf, sizeof buf, "pads at %s mm make the two pushes alike at 45 degrees\n",
+                  text::fixed(matched.matched_pads, 0).c_str());
+    io.out << buf;
+    if (matched.matched_pads > 0.9 * p.mirror.diameter * 2) {
+        io.out
+            << "that is wider than a ground board is built: use a slicker pad or a lighter box\n";
+        return findings;
+    }
+    if (matched.matched_pads < 50) {
+        io.out << "that is too close in to stand on: use a stickier pad on the ground board\n";
+        return findings;
+    }
+    return ok;
 }
 
 }  // namespace cl::cli

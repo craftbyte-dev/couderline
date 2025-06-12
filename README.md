@@ -113,6 +113,7 @@ this sheet with the readings left blank.
 | `diagonal` | the diagonal that lights a field fully |
 | `cell` | the cell a mirror wants and where its points go |
 | `balance` | where a Dobsonian's tube balances, and the bearings that hold it |
+| `rocker` | how a Dobsonian's two motions feel, and where its azimuth pads go |
 | `cool` | how long the mirror takes to settle to the night air |
 | `dew` | the night's dew point, and the heat that keeps the optics clear |
 | `eyepiece` | what an eyepiece shows, or a set to start with |

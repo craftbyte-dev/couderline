@@ -51,6 +51,7 @@ add_executable(couderline_tests
   readme_test.cpp
   reduction_test.cpp
   report_test.cpp
+  rocker_test.cpp
   ronchi_test.cpp
   sag_test.cpp
   spherometer_test.cpp

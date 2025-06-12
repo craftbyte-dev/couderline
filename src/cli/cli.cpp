@@ -10,7 +10,7 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 31> commands{{
+constexpr std::array<Command, 32> commands{{
     {"astigmatism", "astigmatism from the null on two diameters, and whose it is",
      "FILE --difference LEN [--turned LEN] [--json]",
      "Works out the astigmatism from the --difference in where the knife nulls one diameter of the "
@@ -188,6 +188,15 @@ constexpr std::array<Command, 31> commands{{
      "to\n"
      "see the figure come in. Exits 3 when the mirror is not yet within its tolerances.",
      reduce_command},
+    {"rocker", "how a Dobsonian's two motions feel, and where its azimuth pads go",
+     "FILE [--bearing LEN] [--rocker KG] [--pads LEN] [--azimuth-friction N]",
+     "Weighs the tube from the mirror file's [balance] section and works out the push at the "
+     "eyepiece that moves it up and round, from 15 degrees to near the zenith. The altitude "
+     "bearings are --bearing in radius, unless given the size that holds the heavier eyepiece or "
+     "else the tube's own radius; the rocker box weighs --rocker, six tenths of the tube unless "
+     "given. Gives the radius for the azimuth pads that makes the two motions feel alike at 45 "
+     "degrees, and the pushes with pads at --pads if given.",
+     rocker_command},
     {"ronchi", "the ronchigram a grating shows, drawn as an SVG",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) (--offset MM | --strip [--offset MM]) "
      "[--lpi N] [--pixels N] "

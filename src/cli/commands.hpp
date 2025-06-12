@@ -73,6 +73,7 @@ int mirror_command(Args& args, Streams& io);
 int mtf_command(Args& args, Streams& io);
 int profile_command(Args& args, Streams& io);
 int reduce_command(Args& args, Streams& io);
+int rocker_command(Args& args, Streams& io);
 int ronchi_command(Args& args, Streams& io);
 int sag_command(Args& args, Streams& io);
 int sky_command(Args& args, Streams& io);

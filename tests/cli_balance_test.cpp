@@ -70,3 +70,25 @@ TEST_CASE("a balance written wrongly") {
               std::string::npos);
     }
 }
+
+TEST_CASE("the rocker matches the two motions") {
+    auto mirror = cli_test::scratch("rocker.ini", weighed());
+    auto r = run({"rocker", mirror});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out.find("in a 3.3 kg rocker box\n") != std::string::npos);
+    CHECK(r.out.find("altitude  push up, N  push round, N\n") != std::string::npos);
+    CHECK(r.out.find("make the two pushes alike at 45 degrees\n") != std::string::npos);
+}
+
+TEST_CASE("the rocker on pads and bearings given") {
+    auto mirror = cli_test::scratch("rocker2.ini", weighed());
+    auto r = run({"rocker", mirror, "--pads", "150mm", "--bearing", "100mm", "--rocker", "3kg"});
+    CHECK(r.out.find("on 100 mm bearings") != std::string::npos);
+    CHECK(r.out.find("with the azimuth pads at 150 mm\n") != std::string::npos);
+    // a box far too heavy for its pads wants them in closer than they can stand
+    auto heavy = run({"rocker", mirror, "--rocker", "60kg"});
+    CHECK(heavy.status == cl::cli::findings);
+    CHECK(heavy.out.find("too close in to stand on") != std::string::npos);
+    CHECK(run({"rocker", cli_test::scratch("rocker3.ini", cli_test::six_inch)}).status ==
+          cl::cli::usage);
+}
