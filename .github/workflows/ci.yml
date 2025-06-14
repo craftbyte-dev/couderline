@@ -105,9 +105,26 @@ jobs:
             $bin field $m
             $bin cell $m
             $bin check $m || [ $? -eq 3 ]
+            $bin sag $m --json > /dev/null
+            $bin lap $m
+            $bin startest $m
+            $bin mtf $m --obstruction 0.2 --rms 0.05
           done
+          $bin library examples || [ $? -eq 3 ]
+          $bin balance $six || [ $? -eq 3 ]
+          $bin rocker $six
+          $bin lap $six --room 20C --out build/lap.svg
+          $bin measure $six --tape 2455mm
+          $bin measure $six --sun 11.3mm --json > build/measure.json
+          $bin astigmatism $six --difference 0.1mm
+          $bin astigmatism $six --difference 0.3mm --turned 0.2mm || [ $? -eq 3 ]
+          $bin startest examples/ten-inch-f4.ini --measured -0.6 || [ $? -eq 3 ]
+          $bin dew --air 12C --humidity 62% --diagonal 38mm
+          $bin dew --air 8C --humidity 85% --finder 50mm || [ $? -eq 3 ]
           $bin reduce $six $nights
           $bin reduce $six $nights --all
+          $bin reduce examples/ten-inch-f4.ini examples/ten-inch-readings.csv --all
+          $bin reduce examples/ten-inch-f4.ini examples/ten-inch-readings.csv || [ $? -eq 3 ]
           $bin reduce $six $nights --session 2025-03-29 --json > build/reduction.json || [ $? -eq 3 ]
           $bin profile $six $nights --out build/profile.svg
           $bin mask $six --out build/mask.svg

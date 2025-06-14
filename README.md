@@ -162,5 +162,5 @@ include/couderline/   the library's headers
 src/                  the calculations
 src/cli/              the commands
 tests/                a test file for each part, the command line, and every example
-examples/             mirror files, and three nights of readings on a six inch
+examples/             mirror files, three nights of readings on a six inch and two on a ten inch
 ```
