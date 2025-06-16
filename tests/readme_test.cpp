@@ -9,14 +9,19 @@
 #include "cli_support.hpp"
 #include "couderline/project.hpp"
 #include "couderline/readings.hpp"
+#include "couderline/version.hpp"
 
 namespace {
 
-std::string readme() {
-    std::ifstream in(std::string(COUDERLINE_EXAMPLES) + "/../README.md", std::ios::binary);
+std::string source_file(const std::string& name) {
+    std::ifstream in(std::string(COUDERLINE_EXAMPLES) + "/../" + name, std::ios::binary);
     std::ostringstream s;
     s << in.rdbuf();
     return s.str();
+}
+
+std::string readme() {
+    return source_file("README.md");
 }
 
 /// The first block fenced as `fence`, without its fences.
@@ -101,4 +106,20 @@ TEST_CASE("every command the README quotes runs") {
     }
     // the quoted commands were found, so the check above means something
     CHECK(ran >= 3);
+}
+
+TEST_CASE("the changelog's latest release is the program's version") {
+    std::string log = source_file("CHANGELOG.md");
+    std::smatch m;
+    REQUIRE(
+        std::regex_search(log, m, std::regex(R"(\n## (\d+\.\d+\.\d+), (\d{4}-\d{2}-\d{2})\n)")));
+    CHECK(m[1].str() == cl::version);
+    // and every command the changelog names in backquotes is one the program has
+    std::regex named("- `([a-z]+)`:");
+    for (auto it = std::sregex_iterator(log.begin(), log.end(), named);
+         it != std::sregex_iterator(); ++it) {
+        std::string command = (*it)[1].str();
+        INFO(command);
+        CHECK(cli_test::run({command, "--help"}).status == cl::cli::ok);
+    }
 }

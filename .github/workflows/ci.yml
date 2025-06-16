@@ -123,7 +123,7 @@ jobs:
           $bin dew --air 8C --humidity 85% --finder 50mm || [ $? -eq 3 ]
           $bin reduce $six $nights
           $bin reduce $six $nights --all
-          $bin reduce examples/ten-inch-f4.ini examples/ten-inch-readings.csv --all
+          $bin reduce examples/ten-inch-f4.ini examples/ten-inch-readings.csv --all || [ $? -eq 3 ]
           $bin reduce examples/ten-inch-f4.ini examples/ten-inch-readings.csv || [ $? -eq 3 ]
           $bin reduce $six $nights --session 2025-03-29 --json > build/reduction.json || [ $? -eq 3 ]
           $bin profile $six $nights --out build/profile.svg

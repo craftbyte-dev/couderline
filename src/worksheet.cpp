@@ -2,8 +2,10 @@
 
 #include <cstdio>
 
+#include "couderline/astigmatism.hpp"
 #include "couderline/error.hpp"
 #include "couderline/foucault.hpp"
+#include "couderline/startest.hpp"
 #include "couderline/text.hpp"
 #include "couderline/tolerance.hpp"
 #include "couderline/units.hpp"
@@ -56,6 +58,32 @@ std::string worksheet(const Project& p, int readings, const std::string& night) 
     out +=
         "\nNull zone 1 first and zero the gauge there. Read the zones out to the edge, then back,\n"
         "and let the mirror sit a minute between passes if the readings drift.\n";
+
+    // astigmatism: the centre zone's null on two diameters, then again with the mirror turned
+    double astig = astigmatism_tolerance(m, p.wavelength);
+    if (p.source == foucault::Source::fixed) {
+        astig *= 2;
+    }
+    out +=
+        "\n## Astigmatism\n\nMask all but a strip across the mirror and null it; turn the strip "
+        "a quarter turn and null again.\n";
+    std::snprintf(buf, sizeof buf,
+                  "The two must agree within %s mm for under a quarter wave. Then turn the mirror "
+                  "a quarter turn on its stand and read both again.\n\n",
+                  text::fixed(astig, 2).c_str());
+    out += buf;
+    out += "| mirror | strip across | strip up | difference |\n|---|---|---|---|\n";
+    out += "| as it stands |  |  |  |\n| turned a quarter |  |  |  |\n";
+
+    StarTest st = star_test(m, 8, p.wavelength);
+    out += "\n## Star test\n\n";
+    std::snprintf(buf, sizeof buf,
+                  "On a star, with an eyepiece of about %s mm: rack %s mm in and %s mm out of "
+                  "focus.\nThe two discs should look alike, with %d rings each.\n",
+                  text::fixed(st.eyepiece, 0).c_str(), text::fixed(st.rack, 2).c_str(),
+                  text::fixed(st.rack, 2).c_str(), st.rings);
+    out += buf;
+    out += "\nInside: ____________________    Outside: ____________________\n";
     return out;
 }
 

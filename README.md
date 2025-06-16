@@ -154,6 +154,18 @@ report: a mirror not yet within its tolerance, a design worth querying.
   focus; the conics from the third order condition for no spherical aberration on the axis.
 - **Cooling.** The mirror is taken as one body losing heat from its whole surface to the air,
   still or with a fan; conduction through the glass is quicker than that and is left out.
+- **Astigmatism.** Two diameters with radii a distance dR apart put D²·dR/4R² of astigmatism on
+  the wavefront, peak to valley. Turned a quarter turn, the mirror's own astigmatism changes sign
+  and the stand's does not, so two readings split the one from the other.
+- **The star test.** A focus shift d puts d/8F² of defocus on the wavefront; a mirror short of
+  its conic focuses its edge nearer, so its outer ring is the bright one inside focus.
+- **Contrast.** The MTF is the overlap of the pupil, an annulus with the diagonal's hole, with
+  itself shifted; a wavefront error takes off what Shannon's rule says, most at half the cutoff.
+- **Dew.** Magnus's formula with Sonntag's constants, over water, and over ice for a frost point.
+  A strip heater is taken to put a tenth of its heat into the glass.
+- **The lap and the rocker.** The lap's grid is set off a quarter of a facet from the centre;
+  a cut facet less than a quarter inside the edge is pared away. A Dobsonian's pads are matched
+  for the same push at the eyepiece up and round at 45 degrees.
 
 ## Layout
 
