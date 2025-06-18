@@ -15,6 +15,7 @@
 #include "couderline/drawing.hpp"
 #include "couderline/error.hpp"
 #include "couderline/rocker.hpp"
+#include "couderline/spider.hpp"
 #include "couderline/text.hpp"
 #include "couderline/thermal.hpp"
 #include "couderline/tube.hpp"
@@ -430,6 +431,47 @@ int rocker_command(Args& args, Streams& io) {
     }
     if (matched.matched_pads < 50) {
         io.out << "that is too close in to stand on: use a stickier pad on the ground board\n";
+        return findings;
+    }
+    return ok;
+}
+
+int spider_command(Args& args, Streams& io) {
+    auto vanes = args.whole("vanes", 1, 8);
+    auto width = args.quantity("width", units::Kind::length);
+    bool curved = args.flag("curved");
+    auto given = args.number("obstruction");
+    Project p = load(args);
+    double o = 0;
+    if (given) {
+        o = *given;
+    } else if (p.telescope == Project::Telescope::newtonian) {
+        Tube t = layout(p.mirror, p.tube);
+        o = obstruction(p.mirror, t.diagonal);
+    }
+    Spider s{vanes.value_or(4), width ? *width : 0.5, curved};
+    SpiderCost c = spider_cost(p.mirror, s, o);
+    char buf[240];
+    std::snprintf(buf, sizeof buf, "%d %s vanes %s mm wide block %s%% of the light\n", s.vanes,
+                  curved ? "curved" : "straight", text::fixed(s.width, 1).c_str(),
+                  text::fixed(100 * c.blocked, 2).c_str());
+    io.out << buf;
+    if (c.spikes == 0) {
+        io.out << "no spikes: the curved vanes spread their light in a faint halo round the star\n";
+    } else {
+        std::snprintf(buf, sizeof buf,
+                      "%d spikes on a bright star, each reaching about %s times the Airy disc's "
+                      "radius\n",
+                      c.spikes, text::fixed(c.spread, 0).c_str());
+        io.out << buf;
+    }
+    std::snprintf(buf, sizeof buf,
+                  "the vanes scatter %s%% of a star's light; the diagonal's shadow "
+                  "takes %s%%\n",
+                  text::fixed(100 * c.in_spikes, 2).c_str(), text::fixed(100 * o * o, 1).c_str());
+    io.out << buf;
+    if (c.blocked > 0.02) {
+        io.out << "that is a lot for a spider: thinner vanes hold a diagonal as well\n";
         return findings;
     }
     return ok;

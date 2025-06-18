@@ -55,6 +55,7 @@ add_executable(couderline_tests
   ronchi_test.cpp
   sag_test.cpp
   spherometer_test.cpp
+  spider_test.cpp
   startest_test.cpp
   text_test.cpp
   thermal_test.cpp

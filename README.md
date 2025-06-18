@@ -111,6 +111,7 @@ this sheet with the readings left blank.
 | `tolerance` | how close to its figure the mirror must be |
 | `tube` | a Newtonian's tube laid out round the mirror and focuser |
 | `diagonal` | the diagonal that lights a field fully |
+| `spider` | what the diagonal's vanes block, and the spikes they throw |
 | `cell` | the cell a mirror wants and where its points go |
 | `balance` | where a Dobsonian's tube balances, and the bearings that hold it |
 | `rocker` | how a Dobsonian's two motions feel, and where its azimuth pads go |

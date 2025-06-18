@@ -124,3 +124,25 @@ TEST_CASE("the dew point as JSON") {
     CHECK(r.out.find("\"dewPoint\": 5.630143742,\n  \"frost\": false,\n  \"parts\": [\n    {\n"
                      "      \"part\": \"finder\",\n      \"size\": 50.0,") != std::string::npos);
 }
+
+TEST_CASE("the spider on the six inch") {
+    auto mirror = cli_test::scratch("spider.ini", cli_test::six_inch);
+    auto r = run({"spider", mirror});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out.find("4 straight vanes 0.5 mm wide block ") != std::string::npos);
+    CHECK(r.out.find("4 spikes on a bright star, each reaching about 305 times the Airy disc's "
+                     "radius\n") != std::string::npos);
+}
+
+TEST_CASE("curved vanes, and vanes too wide") {
+    auto curved = run({"spider", "--diameter", "6in", "--focal-ratio", "8", "--vanes", "3",
+                       "--curved", "--width", "1mm", "--obstruction", "0.25"});
+    CHECK(curved.out.find("3 curved vanes 1.0 mm wide block 1.00% of the light\nno spikes") !=
+          std::string::npos);
+    CHECK(curved.out.find("the diagonal's shadow takes 6.2%") != std::string::npos);
+    auto wide = run({"spider", "--diameter", "6in", "--focal-ratio", "8", "--width", "4mm"});
+    CHECK(wide.status == cl::cli::findings);
+    CHECK(wide.out.find("thinner vanes hold a diagonal as well") != std::string::npos);
+    CHECK(run({"spider", "--diameter", "6in", "--focal-ratio", "8", "--vanes", "9"}).status ==
+          cl::cli::usage);
+}

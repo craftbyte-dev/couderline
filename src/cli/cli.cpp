@@ -10,7 +10,7 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 32> commands{{
+constexpr std::array<Command, 33> commands{{
     {"astigmatism", "astigmatism from the null on two diameters, and whose it is",
      "FILE --difference LEN [--turned LEN] [--json]",
      "Works out the astigmatism from the --difference in where the knife nulls one diameter of the "
@@ -232,6 +232,13 @@ constexpr std::array<Command, 32> commands{{
      "the\n"
      "--radius or --focal wanted, prints the reading to grind to.",
      spherometer_command},
+    {"spider", "what the diagonal's vanes block, and the spikes they throw",
+     "FILE [--vanes N] [--width LEN] [--curved] [--obstruction FRACTION]",
+     "Works out the light a spider's vanes block, 4 vanes of 0.5 mm unless --vanes and --width say "
+     "otherwise, beyond the shadow of the diagonal, which is the tube's unless --obstruction gives "
+     "it as a fraction of the aperture; the spikes they throw on a bright star, and how long and "
+     "faint those are. --curved vanes throw no spikes.",
+     spider_command},
     {"startest", "how to star test the mirror, and what its figure shows there",
      "FILE [--waves N] [--measured K] [--json]",
      "Says how far to rack the focuser in and out of focus for --waves of defocus on the "

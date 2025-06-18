@@ -113,6 +113,8 @@ jobs:
           $bin library examples || [ $? -eq 3 ]
           $bin balance $six || [ $? -eq 3 ]
           $bin rocker $six
+          $bin spider $six
+          $bin spider $six --vanes 3 --curved --width 1mm
           $bin lap $six --room 20C --out build/lap.svg
           $bin measure $six --tape 2455mm
           $bin measure $six --sun 11.3mm --json > build/measure.json
