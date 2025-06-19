@@ -117,3 +117,13 @@ TEST_CASE("a whole number option is checked before it is made a whole number") {
     CHECK(run({"zones", "--diameter", "6in", "--focal-ratio", "8", "--zones", "20"}).status ==
           cl::cli::ok);
 }
+
+TEST_CASE("an option is given as --name value or --name=value") {
+    CHECK(run({"zones", "--diameter=6in", "--focal-ratio=8"}).status == cl::cli::ok);
+    auto bare = run({"zones", "--focal-ratio", "8", "--diameter"});
+    CHECK(bare.status == cl::cli::usage);
+    CHECK(bare.err.find("--diameter needs a value") != std::string::npos);
+    auto empty = run({"zones", "--diameter=", "--focal-ratio", "8"});
+    CHECK(empty.status == cl::cli::usage);
+    CHECK(empty.err.find("--diameter needs a value") != std::string::npos);
+}

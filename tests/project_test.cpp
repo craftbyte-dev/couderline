@@ -117,3 +117,20 @@ TEST_CASE("what a mirror is for") {
     CHECK(message("[mirror]\ndiameter = 150\nfocal = 1200\ntelescope = refractor\n") ==
           "line 4: telescope: \"refractor\" is not newtonian or cassegrain");
 }
+
+TEST_CASE("more mistakes, each at its line") {
+    const std::string mirror = "[mirror]\ndiameter = 150\nfocal = 1200\n";
+    CHECK(message("[mirror]\ndiameter = 150\nfocal = 1200\nconic = steep\n") ==
+          "line 4: conic: \"steep\" is not a number");
+    CHECK(message(mirror + "[screen]\nedges = 0, 75\n") ==
+          "line 5: edges: three edges at least, for two zones");
+    // a screen the mirror cannot have is put at the section that asked for it
+    CHECK(message(mirror + "[screen]\nzones = 30\n") ==
+          "line 4: a Couder screen has two to twenty zones");
+    CHECK(message(mirror + "[tester]\nwavelength = 200 nm\n") ==
+          "line 5: wavelength: one the eye or a camera sees");
+    CHECK(message(mirror + "[tube]\nwall = -3 mm\n") == "line 5: wall: a size of nothing or more");
+    CHECK(message(mirror + "[balance]\ncell = -1 kg\n") ==
+          "line 5: cell: a weight of nothing or more");
+    CHECK(message(mirror + "[mirror]\ndiameter = 100\n") == "line 4: a second [mirror]");
+}

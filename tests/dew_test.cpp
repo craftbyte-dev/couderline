@@ -54,3 +54,7 @@ TEST_CASE("weather that cannot be") {
     CHECK_THROWS_AS(cl::heater_watts(0, 10, 9, 2, 3), cl::DesignError);
     CHECK_THROWS_AS(cl::lens_area(-1), cl::DesignError);
 }
+
+TEST_CASE("a diagonal must have a size to heat") {
+    CHECK_THROWS_AS(cl::diagonal_area(0), cl::DesignError);
+}

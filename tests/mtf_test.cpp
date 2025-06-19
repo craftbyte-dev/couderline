@@ -66,3 +66,8 @@ TEST_CASE("the curve runs to the cutoff on the sky") {
     CHECK_THROWS_AS(cl::mtf_curve(152.4, 550, 0.25, 0, 1), cl::DesignError);
     CHECK_THROWS_AS(cl::mtf(0.4, 1), cl::DesignError);
 }
+
+TEST_CASE("an MTF curve wants an aperture and a wavelength") {
+    CHECK_THROWS_AS(cl::mtf_curve(0, 550, 0.2, 0, 10), cl::DesignError);
+    CHECK_THROWS_AS(cl::mtf_curve(152.4, 0, 0.2, 0, 10), cl::DesignError);
+}

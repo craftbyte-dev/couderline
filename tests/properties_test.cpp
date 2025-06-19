@@ -9,6 +9,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
+#include "couderline/astigmatism.hpp"
 #include "couderline/cassegrain.hpp"
 #include "couderline/dew.hpp"
 #include "couderline/diagonal.hpp"
@@ -17,8 +18,11 @@
 #include "couderline/measure.hpp"
 #include "couderline/mtf.hpp"
 #include "couderline/reduction.hpp"
+#include "couderline/rocker.hpp"
 #include "couderline/sag.hpp"
 #include "couderline/spherometer.hpp"
+#include "couderline/spider.hpp"
+#include "couderline/startest.hpp"
 #include "couderline/text.hpp"
 #include "couderline/tolerance.hpp"
 #include "couderline/units.hpp"
@@ -266,5 +270,60 @@ TEST_CASE("every lap has its centre on pitch and no facets overlapping") {
             }
         }
         CHECK(centre);
+    }
+}
+
+TEST_CASE("astigmatism at its tolerance is a quarter wave, and splits back into its parts") {
+    Draw draw;
+    for (int i = 0; i < 300; ++i) {
+        cl::Mirror m = draw.mirror();
+        double tol = cl::astigmatism_tolerance(m);
+        CHECK_THAT(cl::astigmatism_pv(m, tol), WithinRel(0.25 * 0.00055, 1e-9));
+        double own = draw.uniform(-0.5, 0.5);
+        double stand = draw.uniform(-0.5, 0.5);
+        auto a = cl::astigmatism(m, own + stand, fc::Source::moving, stand - own);
+        CHECK_THAT(*a.mirror, WithinAbs(own, 1e-12));
+        CHECK_THAT(*a.stand, WithinAbs(stand, 1e-12));
+    }
+}
+
+TEST_CASE("a star test's rack is the defocus asked for") {
+    Draw draw;
+    for (int i = 0; i < 300; ++i) {
+        cl::Mirror m = draw.mirror();
+        double waves = draw.uniform(1, 40);
+        auto t = cl::star_test(m, waves);
+        double F = m.focal_ratio();
+        CHECK_THAT(t.rack / (8 * F * F) / 0.00055, WithinRel(waves, 1e-9));
+        CHECK_THAT(t.disc * F, WithinRel(t.rack, 1e-12));
+    }
+}
+
+TEST_CASE("matched pads make the pushes alike at 45 degrees for any Dobsonian") {
+    Draw draw;
+    for (int i = 0; i < 300; ++i) {
+        double tube = draw.uniform(2, 60);
+        double box = draw.uniform(0, 40);
+        double bearing = draw.uniform(50, 400);
+        double lever = draw.uniform(300, 2500);
+        double mu = draw.uniform(0.04, 0.3);
+        auto r = cl::rocker(tube, box, bearing, lever, 1, mu, mu);
+        auto m = cl::rocker(tube, box, bearing, lever, r.matched_pads, mu, mu);
+        CHECK_THAT(m.motions[2].round, WithinRel(m.motions[2].up, 1e-9));
+    }
+}
+
+TEST_CASE("a spider blocks in proportion to its vanes") {
+    Draw draw;
+    for (int i = 0; i < 300; ++i) {
+        cl::Mirror m = draw.mirror();
+        double w = draw.uniform(0.2, m.diameter / 20);
+        double o = draw.uniform(0, 0.4);
+        auto one = cl::spider_cost(m, {1, w}, o);
+        int n = draw.whole(2, 8);
+        auto many = cl::spider_cost(m, {n, w}, o);
+        CHECK_THAT(many.blocked, WithinRel(n * one.blocked, 1e-12));
+        CHECK(many.blocked < 1);
+        CHECK(many.spikes % 2 == 0);
     }
 }

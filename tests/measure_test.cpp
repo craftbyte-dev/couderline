@@ -59,3 +59,8 @@ TEST_CASE("measurements that cannot be") {
     cl::Mirror m{152.4, 1219.2};
     CHECK_THROWS_AS(cl::sagitta_to_go(m, 70), cl::DesignError);
 }
+
+TEST_CASE("every way of measuring refuses a reading finer than nothing") {
+    CHECK_THROWS_AS(cl::from_conjugates(5000, 1300, -1), cl::DesignError);
+    CHECK_THROWS_AS(cl::from_sun(11, -0.1), cl::DesignError);
+}

@@ -66,3 +66,11 @@ TEST_CASE("the mask command") {
     CHECK(bad.status == cl::cli::failed);
     CHECK(cli_test::run({"mask", mirror, "--spread", "wide"}).status == cl::cli::usage);
 }
+
+TEST_CASE("a mirror's name is safe in the drawing") {
+    cl::Mirror m{152.4, 1219.2};
+    auto z = cl::foucault::screen(m, 5);
+    std::string s = cl::mask_svg(m, z, 12, "<Six> \"big\" & bold");
+    CHECK(s.find("<title>&lt;Six&gt; &quot;big&quot; &amp; bold</title>") != std::string::npos);
+    CHECK(s.find("<Six>") == std::string::npos);
+}

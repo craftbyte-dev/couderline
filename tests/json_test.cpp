@@ -42,3 +42,15 @@ TEST_CASE("a count is written as a count, a whole double with its point") {
     v.add(19).add(19.0).add(-3).add(0);
     CHECK(v.str() == "[\n  19,\n  19.0,\n  -3,\n  0\n]\n");
 }
+
+TEST_CASE("text is escaped as JSON wants") {
+    auto v = cl::json::Value::array();
+    v.add("tab\there")
+        .add("two\nlines")
+        .add("back\rup")
+        .add("say \"so\" \\ there")
+        .add(std::string("bell\x07"));
+    CHECK(v.str() ==
+          "[\n  \"tab\\there\",\n  \"two\\nlines\",\n  \"back\\rup\",\n"
+          "  \"say \\\"so\\\" \\\\ there\",\n  \"bell\\u0007\"\n]\n");
+}
