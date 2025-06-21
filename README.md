@@ -70,6 +70,7 @@ heavier eyepiece = 0.5 kg
 
 Only `[mirror]` is needed. Any command about a mirror also takes its figures as options:
 `couderline mirror --diameter 6in --focal-ratio 8`.
+Lengths are shown in millimetres; give any command `--inches` to have them in inches.
 
 ## Readings
 

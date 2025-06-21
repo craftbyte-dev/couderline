@@ -60,3 +60,20 @@ TEST_CASE("small lengths as they are talked about on glass") {
     CHECK(cl::units::fine(0.000137) == "137 nm");
     CHECK(cl::units::fine(0.0025) == "2.50 um");
 }
+
+TEST_CASE("lengths shown in inches for as long as asked") {
+    CHECK(cl::units::mm(152.4) == "152.4 mm");
+    {
+        cl::units::ShowLengths in(cl::units::Lengths::inches);
+        CHECK(cl::units::shown_lengths() == cl::units::Lengths::inches);
+        CHECK(cl::units::mm(152.4) == "6.00 in");
+        CHECK(cl::units::mm(-0.1) == "0.00 in");
+        {
+            cl::units::ShowLengths back(cl::units::Lengths::millimetres);
+            CHECK(cl::units::mm(25.4) == "25.4 mm");
+        }
+        CHECK(cl::units::mm(25.4) == "1.00 in");
+    }
+    CHECK(cl::units::mm(152.4) == "152.4 mm");
+    CHECK(cl::units::shown_lengths() == cl::units::Lengths::millimetres);
+}

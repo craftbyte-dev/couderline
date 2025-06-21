@@ -144,8 +144,28 @@ double express(double base, std::string_view unit, Kind kind) {
     return (base - s->offset) / s->factor;
 }
 
+namespace {
+thread_local Lengths shown = Lengths::millimetres;
+}
+
+ShowLengths::ShowLengths(Lengths how) : was_(shown) {
+    shown = how;
+}
+ShowLengths::~ShowLengths() {
+    shown = was_;
+}
+
+Lengths shown_lengths() {
+    return shown;
+}
+
 std::string mm(double value) {
     char buf[32];
+    if (shown == Lengths::inches) {
+        double in = value / 25.4;
+        std::snprintf(buf, sizeof buf, "%.2f in", std::abs(in) < 0.005 ? 0.0 : in);
+        return buf;
+    }
     std::snprintf(buf, sizeof buf, "%.1f mm", std::abs(value) < 0.05 ? 0.0 : value);
     return buf;
 }

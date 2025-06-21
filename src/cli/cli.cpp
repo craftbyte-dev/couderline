@@ -5,6 +5,7 @@
 
 #include "commands.hpp"
 #include "couderline/error.hpp"
+#include "couderline/units.hpp"
 #include "couderline/version.hpp"
 
 namespace cl::cli {
@@ -294,7 +295,8 @@ void overview(std::ostream& out) {
     for (const Command& c : commands) {
         out << "  " << c.name << std::string(12 - c.name.size(), ' ') << c.summary << "\n";
     }
-    out << "\nRun 'couderline COMMAND --help' for a command's options.\n";
+    out << "\nRun 'couderline COMMAND --help' for a command's options. Any command given --inches "
+           "shows\nits lengths in inches.\n";
 }
 
 void help(const Command& c, std::ostream& out) {
@@ -342,6 +344,8 @@ int run(const std::vector<std::string>& words, std::istream& in, std::ostream& o
             help(*c, out);
             return ok;
         }
+        bool inches = args.flag("inches");
+        units::ShowLengths lengths(inches ? units::Lengths::inches : units::Lengths::millimetres);
         return c->run(args, io);
     } catch (const UsageError& e) {
         err << "couderline " << c->name << ": " << e.what() << "\nusage: couderline " << c->name

@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "cli_support.hpp"
+#include "couderline/units.hpp"
 #include "couderline/version.hpp"
 
 using cli_test::run;
@@ -126,4 +127,23 @@ TEST_CASE("an option is given as --name value or --name=value") {
     auto empty = run({"zones", "--diameter=", "--focal-ratio", "8"});
     CHECK(empty.status == cl::cli::usage);
     CHECK(empty.err.find("--diameter needs a value") != std::string::npos);
+}
+
+TEST_CASE("any command shows its lengths in inches when asked") {
+    auto mirror = cli_test::scratch("inches.ini", cli_test::six_inch);
+    auto in = run({"mirror", mirror, "--inches"});
+    CHECK(in.status == cl::cli::ok);
+    CHECK(in.out.find("6.00 in f/8.00, focal length 48.00 in, radius of curvature 96.00 in\n") !=
+          std::string::npos);
+    CHECK(run({"measure", "--tape", "2438.4", "--inches"}).out ==
+          "radius of curvature 96.00 in give or take 0.04 in, focal length 48.00 in\n");
+    // and the next command is back in millimetres
+    CHECK(run({"mirror", mirror}).out.find("152.4 mm f/8.00") != std::string::npos);
+    CHECK(run({"help"}).out.find("Any command given --inches shows\nits lengths in inches.") !=
+          std::string::npos);
+}
+
+TEST_CASE("a command that fails in inches leaves millimetres behind it") {
+    CHECK(run({"mirror", "--diameter", "6in", "--inches"}).status == cl::cli::usage);
+    CHECK(cl::units::mm(10) == "10.0 mm");
 }
