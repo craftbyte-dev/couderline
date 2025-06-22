@@ -11,9 +11,16 @@ TEST_CASE("grinding a six inch from a flat blank") {
     auto r = run({"grind", mirror});
     CHECK(r.status == cl::cli::ok);
     CHECK(r.out.starts_with("1.191 mm of a 1.191 mm sagitta to go;"));
-    CHECK(r.out.find("\n#80       180      1.191    48  the sagitta reads") != std::string::npos);
-    CHECK(r.out.find("\n#3um        3      0.015     5  under a loupe") != std::string::npos);
-    CHECK(r.out.ends_with(" wets in all, about 13.3 hours at the stand\n"));
+    CHECK(r.out.find("grit  microns  takes off  wets  grit, g  done when\n") != std::string::npos);
+    CHECK(r.out.find("\n#80       180      1.191    48      145  the sagitta reads") !=
+          std::string::npos);
+    CHECK(r.out.find("\n#3um        3      0.015     5       15  under a loupe") !=
+          std::string::npos);
+    CHECK(r.out.find(" wets in all, about 13.3 hours at the stand\n") != std::string::npos);
+    // a cap of 1.191 mm on a six inch is 10.9 cm3 of pyrex, and the finer grits a layer each
+    CHECK(
+        r.out.ends_with("the curve takes out 24 g of glass and the finer grits 54 g more; have "
+                        "495 g of grit in all\n"));
 }
 
 TEST_CASE("grinding from a spherometer reading") {

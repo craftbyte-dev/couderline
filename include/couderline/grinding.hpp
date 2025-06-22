@@ -46,4 +46,17 @@ std::vector<Stage> schedule(const Mirror& m, double cut = 0);
 /// The wet sets of a whole schedule.
 int total_wets(const std::vector<Stage>& stages);
 
+/// The grit a wet takes, grams: about half a teaspoon, 2.5 g, on a six inch and a teaspoon on a
+/// twelve, so in proportion to the diameter; a bigger mirror's grit is spread thinner.
+double grit_per_wet(double diameter);
+
+/// The grams of grit to have for a stage, rounded up to the next 5 g, with a fifth over for wets
+/// that go wrong.
+double grit_for(const Stage& s, double diameter);
+
+/// The glass the mirror loses in a stage, grams. Hogging takes out the curve, the cap between a
+/// sagitta of `cut` and the one wanted; every stage after it takes a layer of its depth off the
+/// whole face.
+double glass_for(const Mirror& m, const Stage& s, bool hogging, double cut = 0);
+
 }  // namespace cl

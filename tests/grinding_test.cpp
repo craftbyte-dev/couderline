@@ -1,5 +1,6 @@
 #include "couderline/grinding.hpp"
 
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
@@ -57,4 +58,30 @@ TEST_CASE("schedules that cannot be") {
     CHECK_THROWS_AS(cl::schedule(m, -0.1), cl::DesignError);
     CHECK_THROWS_AS(cl::schedule(m, 5), cl::DesignError);
     CHECK_THROWS_AS(cl::rate(cl::grit("80"), 0), cl::DesignError);
+}
+
+TEST_CASE("the grit a stage takes") {
+    CHECK(cl::grit_per_wet(152.4) == Catch::Approx(2.5));
+    CHECK(cl::grit_per_wet(304.8) == Catch::Approx(5));
+    cl::Stage s{cl::grit("80"), 1.191, 48, ""};
+    // 48 wets of 2.5 g with a fifth over is 144 g, bought to the next 5 g
+    CHECK(cl::grit_for(s, 152.4) == 145);
+    CHECK_THROWS_AS(cl::grit_per_wet(0), cl::DesignError);
+}
+
+TEST_CASE("the glass hogging and smoothing take out") {
+    cl::Mirror m{152.4, 1219.2};
+    m.glass = "pyrex";
+    double h = m.sagitta();
+    double a = m.radius();
+    double density = cl::glass("pyrex").density;
+    cl::Stage hog{cl::grit("80"), h, 48, ""};
+    double cap = 3.14159265358979 * h * (3 * a * a + h * h) / 6;
+    CHECK(cl::glass_for(m, hog, true) == Catch::Approx(cap * density / 1000));
+    // half hogged already, less is left, and none past the curve wanted
+    CHECK(cl::glass_for(m, hog, true, h / 2) < cl::glass_for(m, hog, true) * 0.8);
+    CHECK(cl::glass_for(m, hog, true, h * 2) == Catch::Approx(0).margin(1e-12));
+    cl::Stage fine{cl::grit("220"), 0.345, 24, ""};
+    CHECK(cl::glass_for(m, fine, false) ==
+          Catch::Approx(3.14159265358979 * a * a * 0.345 * density / 1000));
 }

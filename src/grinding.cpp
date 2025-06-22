@@ -10,6 +10,8 @@
 namespace cl {
 namespace {
 
+constexpr double pi = 3.14159265358979323846;
+
 std::string plain(std::string_view s) {
     std::string out;
     for (char c : s) {
@@ -87,6 +89,30 @@ std::vector<Stage> schedule(const Mirror& m, double cut) {
         out.push_back({g, depth, wets, done});
     }
     return out;
+}
+
+double grit_per_wet(double diameter) {
+    if (!(diameter > 0)) {
+        throw DesignError("a mirror is more than nothing across");
+    }
+    return 2.5 * diameter / 152.4;
+}
+
+double grit_for(const Stage& s, double diameter) {
+    double g = s.wets * grit_per_wet(diameter) * 1.2;
+    return std::ceil(g / 5) * 5;
+}
+
+double glass_for(const Mirror& m, const Stage& s, bool hogging, double cut) {
+    double a = m.radius();
+    double density = cl::glass(m.glass).density;
+    if (hogging) {
+        // a cap of sagitta h on a disc of radius a holds pi h (3a^2 + h^2) / 6
+        auto cap = [&](double h) { return pi * h * (3 * a * a + h * h) / 6; };
+        double from = std::clamp(cut, 0.0, m.sagitta());
+        return (cap(m.sagitta()) - cap(from)) * density / 1000;
+    }
+    return pi * a * a * s.depth * density / 1000;
 }
 
 int total_wets(const std::vector<Stage>& stages) {

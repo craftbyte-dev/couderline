@@ -51,10 +51,17 @@ int grind_command(Args& args, Streams& io) {
         return findings;
     }
     auto stages = schedule(m, done);
-    text::Table t({"grit", "microns", "takes off", "wets", "done when"});
-    for (const Stage& s : stages) {
+    text::Table t({"grit", "microns", "takes off", "wets", "grit, g", "done when"});
+    double hogged = 0;
+    double smoothed = 0;
+    double grit_total = 0;
+    for (std::size_t i = 0; i < stages.size(); ++i) {
+        const Stage& s = stages[i];
+        double g = grit_for(s, m.diameter);
+        grit_total += g;
+        (i == 0 ? hogged : smoothed) += glass_for(m, s, i == 0, done);
         t.row({"#" + s.grit.name, text::fixed(s.grit.microns, 0), text::fixed(s.depth, 3),
-               std::to_string(s.wets), s.done_when});
+               std::to_string(s.wets), text::fixed(g, 0), s.done_when});
     }
     std::snprintf(buf, sizeof buf,
                   "%s mm of a %s mm sagitta to go; wets of about five minutes, a third diameter "
@@ -64,6 +71,12 @@ int grind_command(Args& args, Streams& io) {
     io.out << buf << t.str();
     std::snprintf(buf, sizeof buf, "%d wets in all, about %s hours at the stand\n",
                   total_wets(stages), text::fixed(total_wets(stages) * 5.0 / 60, 1).c_str());
+    io.out << buf;
+    std::snprintf(buf, sizeof buf,
+                  "the curve takes out %s g of glass and the finer grits %s g more; have %s g "
+                  "of grit in all\n",
+                  text::fixed(hogged, 0).c_str(), text::fixed(smoothed, 0).c_str(),
+                  text::fixed(grit_total, 0).c_str());
     io.out << buf;
     return ok;
 }
