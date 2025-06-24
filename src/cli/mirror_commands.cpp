@@ -4,14 +4,23 @@
 #include <vector>
 
 #include "commands.hpp"
+#include "couderline/astigmatism.hpp"
 #include "couderline/check.hpp"
 #include "couderline/cli.hpp"
+#include "couderline/coating.hpp"
+#include "couderline/diagonal.hpp"
+#include "couderline/field.hpp"
+#include "couderline/foucault.hpp"
+#include "couderline/grinding.hpp"
 #include "couderline/library.hpp"
 #include "couderline/mirror.hpp"
+#include "couderline/performance.hpp"
 #include "couderline/report.hpp"
 #include "couderline/sag.hpp"
 #include "couderline/text.hpp"
+#include "couderline/thermal.hpp"
 #include "couderline/tolerance.hpp"
+#include "couderline/tube.hpp"
 #include "couderline/units.hpp"
 
 namespace cl::cli {
@@ -235,6 +244,104 @@ int library_command(Args& args, Streams& io) {
         io.out << line << "\n";
     }
     return trouble ? findings : ok;
+}
+
+int compare_command(Args& args, Streams& io) {
+    bool as_json = args.flag("json");
+    auto files = args.finish(2, 4);
+    std::vector<Project> designs;
+    for (const std::string& f : files) {
+        designs.push_back(read_project(f));
+    }
+    struct Row {
+        const char* key;
+        const char* label;
+        std::vector<std::string> shown;
+        std::vector<double> values;
+    };
+    std::vector<Row> rows = {
+        {"diameter", "diameter", {}, {}},
+        {"focalRatio", "focal ratio", {}, {}},
+        {"sphereOff", "a sphere is off, waves", {}, {}},
+        {"conicTolerance", "conic held to", {}, {}},
+        {"astigmatism", "diameters agree to", {}, {}},
+        {"wets", "grinding wets", {}, {}},
+        {"weight", "blank, kg", {}, {}},
+        {"cooling", "cooling 10 C, minutes", {}, {}},
+        {"tube", "tube length", {}, {}},
+        {"obstruction", "obstruction, %", {}, {}},
+        {"magnitude", "faintest stars", {}, {}},
+        {"comaFree", "coma free field", {}, {}},
+        {"collimation", "collimate to", {}, {}},
+    };
+    std::vector<std::string> names;
+    for (std::size_t i = 0; i < designs.size(); ++i) {
+        const Project& p = designs[i];
+        const Mirror& m = p.mirror;
+        names.push_back(p.name.empty() ? files[i] : p.name);
+        double wave = p.wavelength * 1e-6;
+        double o = 0;
+        double length = 0;
+        if (p.telescope == Project::Telescope::newtonian) {
+            Tube t = layout(m, p.tube);
+            o = obstruction(m, t.diagonal);
+            length = t.length;
+        }
+        double astig = astigmatism_tolerance(m, p.wavelength);
+        if (p.source == foucault::Source::fixed) {
+            astig *= 2;
+        }
+        double values[] = {m.diameter,
+                           m.focal_ratio(),
+                           conic_error(m, 1) / wave,
+                           conic_tolerance(m, rayleigh, p.wavelength),
+                           astig,
+                           static_cast<double>(total_wets(schedule(m))),
+                           m.weight(),
+                           cooling(m, 10).minutes,
+                           length,
+                           100 * o,
+                           performance(m, o, p.wavelength).limiting_magnitude,
+                           field(m, p.wavelength).coma_free,
+                           collimation_tolerance(m, p.wavelength)};
+        std::string shown[] = {units::mm(m.diameter), text::fixed(m.focal_ratio(), 1),
+                               text::fixed(values[2], 2), "+/- " + text::fixed(values[3], 2),
+                               // a bench reading, in hundredths of a millimetre
+                               text::fixed(astig, 2) + " mm", text::fixed(values[5], 0),
+                               text::fixed(values[6], 2), text::fixed(values[7], 0),
+                               length > 0 ? units::mm(length) : "a Cassegrain's",
+                               text::fixed(values[9], 0), text::fixed(values[10], 1),
+                               units::mm(values[11]), units::mm(values[12])};
+        for (std::size_t r = 0; r < rows.size(); ++r) {
+            rows[r].values.push_back(values[r]);
+            rows[r].shown.push_back(shown[r]);
+        }
+    }
+    if (as_json) {
+        json::Value list = json::Value::array();
+        for (std::size_t i = 0; i < designs.size(); ++i) {
+            json::Value item = json::Value::object();
+            item.put("name", names[i]);
+            for (const Row& r : rows) {
+                item.put(r.key, r.values[i]);
+            }
+            list.add(item);
+        }
+        json::Value v = document("compare");
+        v.put("designs", list);
+        io.out << v.str();
+        return ok;
+    }
+    std::vector<std::string> heading = {""};
+    heading.insert(heading.end(), names.begin(), names.end());
+    text::Table t(heading);
+    for (const Row& r : rows) {
+        std::vector<std::string> cells = {r.label};
+        cells.insert(cells.end(), r.shown.begin(), r.shown.end());
+        t.row(cells);
+    }
+    io.out << t.str();
+    return ok;
 }
 
 }  // namespace cl::cli

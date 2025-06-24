@@ -124,6 +124,7 @@ this sheet with the readings left blank.
 | `field` | the coma free field, collimation tolerance and depth of focus |
 | `cassegrain` | a two mirror telescope laid out from its primary |
 | `check` | what a mirror maker would query in a design |
+| `compare` | two to four mirror designs side by side |
 | `library` | every mirror file in a folder, and what a check of each finds |
 | `glasses` | the glasses a blank may be, and what matters of each |
 | `convert` | a quantity from one unit into another |

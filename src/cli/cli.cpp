@@ -11,7 +11,7 @@
 namespace cl::cli {
 namespace {
 
-constexpr std::array<Command, 33> commands{{
+constexpr std::array<Command, 34> commands{{
     {"astigmatism", "astigmatism from the null on two diameters, and whose it is",
      "FILE --difference LEN [--turned LEN] [--json]",
      "Works out the astigmatism from the --difference in where the knife nulls one diameter of the "
@@ -57,6 +57,11 @@ constexpr std::array<Command, 33> commands{{
      "too\n"
      "with --strict.",
      check_command},
+    {"compare", "two to four mirror designs side by side", "FILE FILE [FILE FILE] [--json]",
+     "Reads two to four mirror files and sets their figures side by side: size and focal ratio, "
+     "how hard each is to figure and to test, the tube, the blank's weight and cooling, and what "
+     "each shows on the sky.",
+     compare_command},
     {"convert", "a quantity from one unit into another",
      "AMOUNT UNIT UNIT, such as 6 in mm or 2 lb kg",
      "Converts lengths, masses, angles, wavelengths and temperatures between the units mirror "

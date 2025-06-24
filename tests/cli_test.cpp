@@ -147,3 +147,29 @@ TEST_CASE("a command that fails in inches leaves millimetres behind it") {
     CHECK(run({"mirror", "--diameter", "6in", "--inches"}).status == cl::cli::usage);
     CHECK(cl::units::mm(10) == "10.0 mm");
 }
+
+TEST_CASE("three designs side by side") {
+    std::string ex = COUDERLINE_EXAMPLES;
+    auto r = run({"compare", ex + "/garden-six/mirror.ini", ex + "/ten-inch-f4.ini",
+                  ex + "/dall-kirkham-primary.ini"});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out.rfind("                        Garden six  Ten inch f/4  Dall-Kirkham primary\n",
+                      0) == 0);
+    CHECK(r.out.find("a sphere is off, waves  0.26        3.52          6.58\n") !=
+          std::string::npos);
+    CHECK(r.out.find("diameters agree to      0.14 mm     0.04 mm") != std::string::npos);
+    CHECK(r.out.find("tube length             1291.4 mm   1149.6 mm     a Cassegrain's\n") !=
+          std::string::npos);
+}
+
+TEST_CASE("compare as JSON, in inches, and with too few or too many") {
+    std::string six = std::string(COUDERLINE_EXAMPLES) + "/garden-six/mirror.ini";
+    std::string four = std::string(COUDERLINE_EXAMPLES) + "/slow-four.ini";
+    auto j = run({"compare", six, four, "--json"});
+    CHECK(j.out.find("\"name\": \"Garden six\",\n      \"diameter\": 152.4") != std::string::npos);
+    CHECK(j.out.find("\"name\": \"Slow four\"") != std::string::npos);
+    CHECK(run({"compare", six, four, "--inches"})
+              .out.find("diameter                6.00 in     4.00 in") != std::string::npos);
+    CHECK(run({"compare", six}).status == cl::cli::usage);
+    CHECK(run({"compare", six, six, six, six, six}).status == cl::cli::usage);
+}

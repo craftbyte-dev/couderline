@@ -56,6 +56,7 @@ int balance_command(Args& args, Streams& io);
 int cassegrain_command(Args& args, Streams& io);
 int cell_command(Args& args, Streams& io);
 int check_command(Args& args, Streams& io);
+int compare_command(Args& args, Streams& io);
 int convert_command(Args& args, Streams& io);
 int cool_command(Args& args, Streams& io);
 int design_command(Args& args, Streams& io);
