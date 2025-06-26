@@ -1,11 +1,13 @@
 #include "couderline/profile.hpp"
 
+#include <algorithm>
 #include <string>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include "cli_support.hpp"
 #include "couderline/error.hpp"
+#include "couderline/project.hpp"
 
 namespace fc = cl::foucault;
 
@@ -59,4 +61,30 @@ TEST_CASE("the profile command") {
     CHECK(done.out.find("no zone stands high by a sixteenth of a wave\n") != std::string::npos);
     CHECK(done.out.ends_with("wrote " + file + "\n"));
     CHECK(cli_test::run({"profile", mirror, sheet, "--session", "x"}).status == cl::cli::usage);
+}
+
+TEST_CASE("the profile as CSV") {
+    // a fast mirror, so a sphere is waves off the paraboloid wanted
+    cl::Project p =
+        cl::parse_project("[mirror]\ndiameter = 10 in\nfocal ratio = 4\n[screen]\nzones = 7\n");
+    // a sphere where a paraboloid is wanted, which stands high where the figure must come down
+    cl::Mirror sphere = p.mirror;
+    sphere.conic = 0;
+    auto readings = cl::foucault::readings(sphere, p.zones, p.source);
+    auto r = cl::foucault::reduce(p.mirror, p.zones, readings, p.source, p.wavelength);
+    std::string csv = cl::foucault::profile_csv(r, p.wavelength, p.wavelength * 1e-6 / 16);
+    CHECK(csv.rfind("zone,middle_mm,measured_mm,wanted_mm,surface_nm,wavefront_waves,high\n", 0) ==
+          0);
+    std::size_t rows = 0;
+    for (char c : csv) {
+        rows += c == '\n';
+    }
+    CHECK(rows == p.zones.size() + 1);
+    auto high = cl::foucault::high_zones(r, p.wavelength * 1e-6 / 16);
+    REQUIRE_FALSE(high.empty());
+    for (int z : high) {
+        CHECK(csv.find("\n" + std::to_string(z) + ",") != std::string::npos);
+    }
+    CHECK(std::count(csv.begin(), csv.end(), 'y') == static_cast<long>(high.size()));
+    CHECK_THROWS_AS(cl::foucault::profile_csv(r, 0, 1e-5), cl::DesignError);
 }

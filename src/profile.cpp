@@ -80,4 +80,22 @@ std::string profile_svg(const Reduction& r, double radius, int width, int height
     return out;
 }
 
+std::string profile_csv(const Reduction& r, double wavelength, double limit) {
+    if (!(wavelength > 0)) {
+        throw DesignError("a wavelength must be more than nothing");
+    }
+    auto high = high_zones(r, limit);
+    std::string out = "zone,middle_mm,measured_mm,wanted_mm,surface_nm,wavefront_waves,high\n";
+    char buf[200];
+    for (std::size_t i = 0; i < r.zones.size(); ++i) {
+        bool is_high = std::find(high.begin(), high.end(), static_cast<int>(i + 1)) != high.end();
+        // the wavefront is twice the surface
+        std::snprintf(buf, sizeof buf, "%zu,%.2f,%.4f,%.4f,%.1f,%.4f,%s\n", i + 1,
+                      r.zones[i].centre(), r.measured[i], r.ideal[i], r.surface[i] * 1e6,
+                      2 * r.surface[i] * 1e6 / wavelength, is_high ? "yes" : "no");
+        out += buf;
+    }
+    return out;
+}
+
 }  // namespace cl::foucault

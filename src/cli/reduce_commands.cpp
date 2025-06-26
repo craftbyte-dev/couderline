@@ -175,6 +175,7 @@ int reduce_command(Args& args, Streams& io) {
 int profile_command(Args& args, Streams& io) {
     auto session = args.option("session");
     auto out = args.option("out");
+    bool csv = args.flag("csv");
     auto words = args.finish(2, 2);
     Args mirror_args({words[0]});
     Project p = load(mirror_args);
@@ -185,8 +186,15 @@ int profile_command(Args& args, Streams& io) {
         auto r = foucault::reduce(p.mirror, p.zones, pick->zeroed(), p.source, p.wavelength);
         // a sixteenth of a wave on the surface, half of what Rayleigh allows it
         double limit = p.wavelength * 1e-6 / 16;
-        text::Table t({"zone", "middle", "surface nm", ""});
         auto high = foucault::high_zones(r, limit);
+        if (csv) {
+            io.out << foucault::profile_csv(r, p.wavelength, limit);
+            if (out) {
+                save(*out, foucault::profile_svg(r, p.mirror.radius()));
+            }
+            return high.empty() ? ok : findings;
+        }
+        text::Table t({"zone", "middle", "surface nm", ""});
         for (std::size_t i = 0; i < r.zones.size(); ++i) {
             bool is_high =
                 std::find(high.begin(), high.end(), static_cast<int>(i + 1)) != high.end();

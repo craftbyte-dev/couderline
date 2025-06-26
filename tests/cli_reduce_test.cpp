@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "cli_support.hpp"
+#include "couderline/project.hpp"
 
 using cli_test::run;
 
@@ -114,4 +115,21 @@ TEST_CASE("a zone whose readings wander") {
         r.out.ends_with("zone 5's readings scatter by 0.100 mm, a third of its tolerance or more: "
                         "read it again\n"));
     CHECK(r.out.find("zone 1's") == std::string::npos);
+}
+
+TEST_CASE("the profile command's CSV") {
+    std::string ex = COUDERLINE_EXAMPLES;
+    auto r =
+        run({"profile", ex + "/garden-six/mirror.ini", ex + "/garden-six/readings.csv", "--csv"});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out.rfind("zone,middle_mm,measured_mm,wanted_mm,surface_nm,wavefront_waves,high\n"
+                      "1,15.55,0.0000,0.0000,0.2,0.0006,no\n",
+                      0) == 0);
+    CHECK(r.out.ends_with("6,72.88,1.0330,1.0395,0.3,0.0009,no\n"));
+    // the chart is still drawn when asked for, and stays out of the CSV
+    auto svg = cli_test::scratch("profilecsv.svg", "");
+    auto both = run({"profile", ex + "/garden-six/mirror.ini", ex + "/garden-six/readings.csv",
+                     "--csv", "--out", svg});
+    CHECK(both.out == r.out);
+    CHECK(cl::read_file(svg).rfind("<svg ", 0) == 0);
 }

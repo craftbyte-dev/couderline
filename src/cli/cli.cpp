@@ -177,12 +177,14 @@ constexpr std::array<Command, 34> commands{{
      "rule. --steps sets how many steps there are, 10 unless given.",
      mtf_command},
     {"profile", "the surface the readings describe, and the zones to work",
-     "MIRROR.ini READINGS.csv [--session LABEL] [--out FILE.svg]",
+     "MIRROR.ini READINGS.csv [--session LABEL] [--out FILE.svg] [--csv]",
      "Prints each zone's height above the figure wanted, in nanometres after the best refocus, "
      "and\n"
      "marks those high by more than a sixteenth of a wave as the ones to work; --out draws the "
      "profile\n"
-     "against the eighth of a wave Rayleigh allows the surface. Exits 3 while a zone stands high.",
+     "against the eighth of a wave Rayleigh allows the surface; --csv prints the profile as CSV "
+     "for a "
+     "spreadsheet. Exits 3 while a zone stands high.",
      profile_command},
     {"reduce", "Foucault readings reduced to the mirror's figure",
      "MIRROR.ini READINGS.csv [--session LABEL | --all] [--json]",
