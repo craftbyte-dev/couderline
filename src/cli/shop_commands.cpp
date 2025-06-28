@@ -19,6 +19,7 @@ int grind_command(Args& args, Streams& io) {
     auto reading = args.quantity("reading", units::Kind::length);
     auto span = args.quantity("span", units::Kind::length);
     auto ball = args.quantity("ball", units::Kind::length);
+    bool as_json = args.flag("json");
     if (cut && reading) {
         throw UsageError("give the --cut, or a spherometer --reading, not both");
     }
@@ -51,6 +52,24 @@ int grind_command(Args& args, Streams& io) {
         return findings;
     }
     auto stages = schedule(m, done);
+    if (as_json) {
+        json::Value list = json::Value::array();
+        for (std::size_t i = 0; i < stages.size(); ++i) {
+            const Stage& s = stages[i];
+            list.add(json::Value::object()
+                         .put("grit", s.grit.name)
+                         .put("microns", s.grit.microns)
+                         .put("depth", s.depth)
+                         .put("wets", s.wets)
+                         .put("gritGrams", grit_for(s, m.diameter))
+                         .put("glassGrams", glass_for(m, s, i == 0, done)));
+        }
+        json::Value v = document("grind");
+        v.put("sagitta", m.sagitta()).put("cut", done).put("wets", total_wets(stages));
+        v.put("stages", list);
+        io.out << v.str();
+        return ok;
+    }
     text::Table t({"grit", "microns", "takes off", "wets", "grit, g", "done when"});
     double hogged = 0;
     double smoothed = 0;

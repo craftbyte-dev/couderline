@@ -129,6 +129,11 @@ jobs:
           $bin reduce examples/ten-inch-f4.ini examples/ten-inch-readings.csv || [ $? -eq 3 ]
           $bin reduce $six $nights --session 2025-03-29 --json > build/reduction.json || [ $? -eq 3 ]
           $bin profile $six $nights --out build/profile.svg
+          $bin profile $six $nights --csv > build/profile.csv
+          $bin compare $six examples/ten-inch-f4.ini examples/slow-four.ini examples/dall-kirkham-primary.ini
+          $bin compare $six examples/ten-inch-f4.ini --json > build/compare.json
+          $bin mirror $six --inches
+          $bin grind examples/ten-inch-f4.ini --cut 1mm
           $bin mask $six --out build/mask.svg
           $bin ronchi $six --offset -6mm --out build/ronchi.svg
           $bin worksheet $six > build/worksheet.md
@@ -150,6 +155,7 @@ jobs:
             build/*.svg
             build/*.md
             build/*.json
+            build/*.csv
 
   package:
     name: install and use the package

@@ -1,6 +1,6 @@
 # Changes
 
-## 0.2.0, 2025-06-16
+## 0.2.0, 2025-06-28
 
 From the bench to the sky: the steps either side of the Foucault test.
 
@@ -17,6 +17,12 @@ From the bench to the sky: the steps either side of the Foucault test.
 - `dew`: the dew point, or the frost point, and the heat that keeps each optic clear.
 - `rocker`: how a Dobsonian's two motions feel, and where the azimuth pads go to match them.
 - `library`: every mirror file in a folder, and what a check of each finds.
+- `compare`: two to four designs side by side, from how hard each is to figure to what it
+  shows on the sky.
+- `spider`: the light the diagonal's vanes block and the spikes they throw.
+- `grind` says how much grit to have for each stage and how much glass the mirror loses.
+- `profile --csv` writes the surface for a spreadsheet or a plotting program.
+- Any command given `--inches` shows its lengths in inches.
 - The design report has a polishing section, the best sphere, the astigmatism tolerance, the
   star test and what the diagonal costs in contrast. The worksheet has a table for the
   astigmatism readings and a line for the star test.

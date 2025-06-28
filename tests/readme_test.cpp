@@ -71,14 +71,31 @@ TEST_CASE("the README's commands are the program's") {
     CHECK(listed == have);
 }
 
-TEST_CASE("the README's example is what the program prints") {
+TEST_CASE("every example the README shows is what the program prints") {
     std::string text = readme();
-    std::string shown = block(text, "");
-    REQUIRE(shown.starts_with("$ couderline reduce examples/garden-six/mirror.ini"));
-    std::string want = shown.substr(shown.find('\n') + 1);
-    auto r = cli_test::run({"reduce", std::string(COUDERLINE_EXAMPLES) + "/garden-six/mirror.ini",
-                            std::string(COUDERLINE_EXAMPLES) + "/garden-six/readings.csv"});
-    CHECK(r.out == want);
+    const std::string fence = "```\n$ couderline ";
+    int shown = 0;
+    for (auto at = text.find(fence); at != std::string::npos; at = text.find(fence, at + 1)) {
+        auto start = at + 4;
+        auto end = text.find("```", start);
+        std::string body = text.substr(start, end - start);
+        std::string command = body.substr(2, body.find('\n') - 2);
+        std::string want = body.substr(body.find('\n') + 1);
+        std::istringstream words(command.substr(std::string("couderline ").size()));
+        std::vector<std::string> args;
+        for (std::string w; words >> w;) {
+            // a path into the examples, as the reader at the top of the source tree has it
+            if (w.starts_with("examples/")) {
+                w = std::string(COUDERLINE_EXAMPLES) + w.substr(std::string("examples").size());
+            }
+            args.push_back(w);
+        }
+        INFO(command);
+        CHECK(cli_test::run(args).out == want);
+        ++shown;
+    }
+    // the reduction at the top, and the comparison further down
+    CHECK(shown >= 2);
 }
 
 TEST_CASE("every command the README quotes runs") {

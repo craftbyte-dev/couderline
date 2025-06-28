@@ -125,7 +125,7 @@ constexpr std::array<Command, 34> commands{{
      glasses_command},
     {"grind", "the grinding schedule from where the curve stands to the finest grit",
      "(FILE | --diameter D (--focal F | --focal-ratio N)) [--cut MM | --reading MM --span MM "
-     "[--ball MM]]",
+     "[--ball MM]] [--json]",
      "Lists each grit from hogging down, the glass it takes off and the wets it needs. --cut is "
      "the\n"
      "depth already ground; a spherometer --reading with the --span of its feet, and --ball for "

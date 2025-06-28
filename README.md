@@ -134,6 +134,29 @@ this sheet with the readings left blank.
 the input cannot be used, 2 when they were called wrongly, and 3 when there is something to
 report: a mirror not yet within its tolerance, a design worth querying.
 
+## Choosing a mirror
+
+Before buying a blank, `compare` sets designs side by side. A slow six inch is the gentle first
+mirror; a fast ten inch shows more, and asks more of the maker at every step.
+
+```
+$ couderline compare examples/garden-six/mirror.ini examples/ten-inch-f4.ini
+                        Garden six  Ten inch f/4
+diameter                152.4 mm    254.0 mm
+focal ratio             8.0         4.0
+a sphere is off, waves  0.26        3.52
+conic held to           +/- 0.95    +/- 0.07
+diameters agree to      0.14 mm     0.04 mm
+grinding wets           160         761
+blank, kg               1.01        4.37
+cooling 10 C, minutes   133         214
+tube length             1291.4 mm   1149.6 mm
+obstruction, %          25          28
+faintest stars          13.5        14.6
+coma free field         7.3 mm      0.9 mm
+collimate to            3.7 mm      0.5 mm
+```
+
 ## How the figures are worked out
 
 - **Foucault readings.** A source moving with the knife nulls a zone at the zone's own centre of

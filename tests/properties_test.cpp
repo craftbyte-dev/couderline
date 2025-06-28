@@ -14,6 +14,7 @@
 #include "couderline/dew.hpp"
 #include "couderline/diagonal.hpp"
 #include "couderline/error.hpp"
+#include "couderline/grinding.hpp"
 #include "couderline/lap.hpp"
 #include "couderline/measure.hpp"
 #include "couderline/mtf.hpp"
@@ -325,5 +326,26 @@ TEST_CASE("a spider blocks in proportion to its vanes") {
         CHECK_THAT(many.blocked, WithinRel(n * one.blocked, 1e-12));
         CHECK(many.blocked < 1);
         CHECK(many.spikes % 2 == 0);
+    }
+}
+
+TEST_CASE("hogging takes out the curve's glass, and less when part is cut") {
+    Draw draw;
+    for (int i = 0; i < 300; ++i) {
+        cl::Mirror m = draw.mirror();
+        auto stages = cl::schedule(m);
+        double whole = cl::glass_for(m, stages.front(), true);
+        double a = m.radius();
+        double h = m.sagitta();
+        double density = cl::glass(m.glass).density;
+        CHECK_THAT(whole, WithinRel(3.14159265358979 * h * (3 * a * a + h * h) / 6 * density / 1000,
+                                    1e-9));
+        double cut = draw.uniform(0, h);
+        CHECK(cl::glass_for(m, stages.front(), true, cut) <= whole + 1e-12);
+        for (const auto& s : stages) {
+            double g = cl::grit_for(s, m.diameter);
+            CHECK(g >= s.wets * cl::grit_per_wet(m.diameter));
+            CHECK(std::fmod(g, 5.0) == 0);
+        }
     }
 }

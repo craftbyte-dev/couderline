@@ -162,3 +162,13 @@ TEST_CASE("a measurement and a lap as JSON") {
     CHECK(l.out.find("\"gugolz\": 55,\n  \"facets\": [\n    {\n      \"x\": ") !=
           std::string::npos);
 }
+
+TEST_CASE("the grinding schedule as JSON") {
+    auto mirror = cli_test::scratch("grindj.ini", cli_test::six_inch);
+    auto r = run({"grind", mirror, "--json"});
+    CHECK(r.status == cl::cli::ok);
+    CHECK(r.out.find("\"kind\": \"grind\",\n  \"sagitta\": 1.190915822,") != std::string::npos);
+    CHECK(r.out.find("\"wets\": 160,\n  \"stages\": [\n    {\n      \"grit\": \"80\",\n"
+                     "      \"microns\": 180.0,") != std::string::npos);
+    CHECK(r.out.find("\"gritGrams\": 145.0,") != std::string::npos);
+}
